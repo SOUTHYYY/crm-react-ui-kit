@@ -179,6 +179,15 @@ export default {
   'Tabs automation content':
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
+  /* ColorPill */
+  'Colors': 'Colores',
+  'In progress': 'En curso',
+  'Decision making': 'Toma de decisión',
+  'Qualification': 'Calificación',
+  'Contract discussion': 'Discusión del contrato',
+  'Closed - won': 'Cerrado - ganado',
+  'Closed - lost': 'Cerrado - perdido',
+
   /* ScrollArea */
   'Long text': 'Texto largo',
 };

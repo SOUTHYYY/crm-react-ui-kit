@@ -1,0 +1,4 @@
+/* `Pill` does not set this property, so the order of the stylesheets does not matter. */
+.color_pill {
+  justify-content: center;
+}

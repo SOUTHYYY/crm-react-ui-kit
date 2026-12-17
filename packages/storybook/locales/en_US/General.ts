@@ -179,6 +179,15 @@ export default {
   'Tabs automation content':
     'Triggers and bots that automatically move leads and create tasks.',
 
+  /* ColorPill */
+  'Colors': 'Colors',
+  'In progress': 'In progress',
+  'Decision making': 'Decision making',
+  'Qualification': 'Qualification',
+  'Contract discussion': 'Contract discussion',
+  'Closed - won': 'Closed - won',
+  'Closed - lost': 'Closed - lost',
+
   /* ScrollArea */
   'Long text': 'Long Text',
 };

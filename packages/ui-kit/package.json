@@ -12,6 +12,7 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./ColorPill": "./dist/components/ColorPill/index.js",
     "./Pill": "./dist/components/Pill/index.js",
     "./ScrollArea": "./dist/components/ScrollArea/index.js",
     "./Grid": "./dist/components/Grid/index.js",
@@ -45,6 +46,7 @@
     "./Ribbon": "./dist/components/Ribbon/index.js",
     "./Flex": "./dist/components/Flex/index.js",
     "./Skeleton": "./dist/components/Skeleton/index.js",
+    "./assets/ColorPill.css": "./dist/assets/ColorPill.css",
     "./assets/Pill.css": "./dist/assets/Pill.css",
     "./assets/ScrollArea.css": "./dist/assets/ScrollArea.css",
     "./assets/ProgressBar.css": "./dist/assets/ProgressBar.css",
@@ -76,6 +78,9 @@
   },
   "typesVersions": {
     "*": {
+      "ColorPill": [
+        "./dist/components/ColorPill/index.d.ts"
+      ],
       "Pill": [
         "./dist/components/Pill/index.d.ts"
       ],

@@ -179,6 +179,15 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
+  /* ColorPill */
+  'Colors': 'Cores',
+  'In progress': 'Em andamento',
+  'Decision making': 'Tomada de decisão',
+  'Qualification': 'Qualificação',
+  'Contract discussion': 'Discussão do contrato',
+  'Closed - won': 'Fechado - ganho',
+  'Closed - lost': 'Fechado - perdido',
+
   /* ScrollArea */
   'Long text': 'Texto longo',
 };
