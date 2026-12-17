@@ -9,7 +9,8 @@ export interface ColorPillProps
    */
   theme: ColorPillThemeType;
   /**
-   * Pill size.
+   * Pill size. The numbers come from `ColorPillPrimaryTheme`, another theme may
+   * change them.
    *
    * - `s` - height 18, text 13/15
    * - `m` - height 24, text 13/15

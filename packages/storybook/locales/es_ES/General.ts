@@ -181,7 +181,6 @@ export default {
     'Disparadores y bots que mueven leads y crean tareas automáticamente.',
 
   /* ColorPill */
-  'Colors': 'Colores',
   'In progress': 'En curso',
   'Decision making': 'Toma de decisión',
   'Qualification': 'Calificación',

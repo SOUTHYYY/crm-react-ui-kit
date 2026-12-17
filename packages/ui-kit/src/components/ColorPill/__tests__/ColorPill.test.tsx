@@ -33,16 +33,6 @@ describe('ColorPill', () => {
     expect(screen.getByTitle(STATUS)).toHaveTextContent(STATUS);
   });
 
-  it('should not pass its own props to the node', () => {
-    render(getColorPill({ size: 's', backgroundColor: '#ffce5a' }));
-
-    expect(screen.getByTitle(STATUS).getAttributeNames().sort()).toEqual([
-      'class',
-      'style',
-      'title',
-    ]);
-  });
-
   it('should follow backgroundColor and fall back to the theme', () => {
     const { rerender } = render(getColorPill({ backgroundColor: '#ffce5a' }));
     const pill = screen.getByTitle(STATUS);

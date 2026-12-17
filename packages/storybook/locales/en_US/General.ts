@@ -181,7 +181,6 @@ export default {
     'Triggers and bots that automatically move leads and create tasks.',
 
   /* ColorPill */
-  'Colors': 'Colors',
   'In progress': 'In progress',
   'Decision making': 'Decision making',
   'Qualification': 'Qualification',

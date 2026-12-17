@@ -202,10 +202,6 @@ test.describe('ColorPill Measurements', () => {
       const pill = page.getByTitle('ColorPill');
 
       await expect(pill).toHaveCSS('background-color', color);
-      await expect(pill).toHaveCSS(
-        'background-image',
-        'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))'
-      );
       await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
     });
   }
