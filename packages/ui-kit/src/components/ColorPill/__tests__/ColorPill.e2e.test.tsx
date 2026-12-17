@@ -28,13 +28,17 @@ const HEIGHTS = { s: 18, m: 24 };
 
 const TEXT_OFFSET = 6;
 
-/** The line of the text takes the whole pill, so tall marks are not cut. */
+/** The line takes almost the whole pill, so it does not cut tall marks. */
 const LINE_OFFSET = 0.5;
 
 /** The page of the tests has `PT Sans` itself, so another font is checked. */
 const FONT_STYLE = {
   '--crm-ui-kit-color-pill-font': 'Arial',
   '--crm-ui-kit-color-pill-font-weight': '700',
+} as React.CSSProperties;
+
+const HEIGHT_STYLE = {
+  '--crm-ui-kit-color-pill-size-m-height': '20px',
 } as React.CSSProperties;
 
 const sizeCombinations = multiCartesian<ColorPillTestProps>([
@@ -225,6 +229,21 @@ test.describe('ColorPill Measurements', () => {
 
     await expect(label).toHaveCSS('font-family', /^Arial/);
     await expect(label).toHaveCSS('font-weight', '700');
+  });
+
+  test('height of the theme', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ style: HEIGHT_STYLE }}
+      />
+    );
+
+    const geometry = await page.getByTitle('ColorPill').evaluate(getGeometry);
+
+    expect(geometry.height).toBe(20);
+    expect(geometry.top).toBeCloseTo(LINE_OFFSET, 1);
+    expect(geometry.bottom).toBeCloseTo(LINE_OFFSET, 1);
   });
 
   test('custom theme', async ({ mount, page, appearance }) => {
