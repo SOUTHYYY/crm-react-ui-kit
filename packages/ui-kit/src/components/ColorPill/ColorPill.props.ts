@@ -24,10 +24,12 @@ export interface ColorPillProps
   children?: React.ReactNode;
   /**
    * Color of the status, any CSS color. An empty string keeps the color of the
-   * theme. The text color does not adapt to it: for a dark background pass
-   * a theme with a light `--crm-ui-kit-color-pill-color`. Keep colors that come
-   * from data out of `theme`: every new theme object adds a `<style>` to the
-   * page.
+   * theme, an invalid value, for example a hex color without `#`, leaves the
+   * pill without a background.
+   *
+   * The text color does not adapt to it: for a dark background pass a theme
+   * with a light `--crm-ui-kit-color-pill-color`. Keep colors that come from
+   * data out of `theme`: every new theme object adds a `<style>` to the page.
    */
   backgroundColor?: string;
   /**
