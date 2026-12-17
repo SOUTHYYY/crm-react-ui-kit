@@ -79,7 +79,7 @@ export const ColorPillStatusesPlaygroundItem = ({
     props={props}
   >
     {(p) => (
-      <div style={{ ...SURFACE_STYLE, ...ROW_STYLE }}>
+      <div style={ROW_STYLE}>
         {STATUSES.map(([name, color]) => (
           <ColorPill
             key={name}

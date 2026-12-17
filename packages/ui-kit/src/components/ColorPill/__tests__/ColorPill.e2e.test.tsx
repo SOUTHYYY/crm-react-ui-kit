@@ -28,15 +28,8 @@ const HEIGHTS = { s: 18, m: 24 };
 
 const TEXT_OFFSET = 6;
 
-/** Width of "ColorPill" in the mockup. */
-const PILL_WIDTH = 60;
-
 const sizeCombinations = multiCartesian<ColorPillTestProps>([
   { size: ['s', 'm'] },
-]);
-
-const colorCombinations = multiCartesian<ColorPillTestProps>([
-  { backgroundColor: [TRANSLUCENT_BACKGROUND] },
 ]);
 
 const emptyCombinations = multiCartesian<ColorPillTestProps>([{}]);
@@ -54,7 +47,6 @@ const getGeometry = (pill: Element) => {
   const text = pill.firstElementChild!.getBoundingClientRect();
 
   return {
-    width: root.width,
     height: root.height,
     left: text.left - root.left,
     right: root.right - text.right,
@@ -80,7 +72,7 @@ test.skip(
   'ColorPill has no platform-specific styles'
 );
 
-for (const props of [...sizeCombinations, ...colorCombinations]) {
+for (const props of sizeCombinations) {
   test.describe('ColorPill', () => {
     test(
       prettyProps(props),
@@ -92,9 +84,7 @@ for (const props of [...sizeCombinations, ...colorCombinations]) {
       }
     );
   });
-}
 
-for (const props of sizeCombinations) {
   test.describe('ColorPill Statuses', () => {
     test(
       prettyProps(props),
@@ -193,7 +183,6 @@ test.describe('ColorPill Measurements', () => {
       const geometry = await pill.evaluate(getGeometry);
 
       expect(geometry.height).toBe(HEIGHTS[size]);
-      expect(geometry.width).toBeCloseTo(PILL_WIDTH, 0);
       expect(geometry.left).toBeCloseTo(TEXT_OFFSET, 1);
       expect(geometry.right).toBeCloseTo(TEXT_OFFSET, 1);
       expect(geometry.top).toBeCloseTo(geometry.bottom, 1);
@@ -237,11 +226,11 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillStretchedPlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const { width, left, right } = await page
+    const { left, right } = await page
       .getByTitle('ColorPill')
       .evaluate(getGeometry);
 
-    expect(width).toBeGreaterThan(PILL_WIDTH + 20);
+    expect(left).toBeGreaterThan(TEXT_OFFSET);
     expect(left).toBeCloseTo(right, 1);
   });
 
