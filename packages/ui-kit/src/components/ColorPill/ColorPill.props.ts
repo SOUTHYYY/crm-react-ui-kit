@@ -2,6 +2,10 @@ import React from 'react';
 
 import { type ColorPillThemeType } from './ColorPill.themes';
 
+/**
+ * `ref`, `className`, `style` and the rest props go to the root `<span>`, not to
+ * the nested one with the text.
+ */
 export interface ColorPillProps
   extends Omit<React.ComponentPropsWithoutRef<'span'>, 'color'> {
   /**

@@ -15,8 +15,10 @@ const getColorPill = (props: Partial<ColorPillProps> = {}) => (
   </ColorPill>
 );
 
+const BACKGROUND_KEY = '--crm-ui-kit-color-pill-background-color';
+
 const getBackground = (element: HTMLElement) =>
-  element.style.getPropertyValue('--crm-ui-kit-color-pill-background-color');
+  element.style.getPropertyValue(BACKGROUND_KEY);
 
 const countStyles = () => document.querySelectorAll('style').length;
 
@@ -25,12 +27,6 @@ describe('ColorPill', () => {
     component: ColorPill,
     displayName: 'ColorPill',
     props: { theme: ColorPillPrimaryTheme, children: STATUS },
-  });
-
-  it('should show the full status in the browser tooltip', () => {
-    render(getColorPill());
-
-    expect(screen.getByTitle(STATUS)).toHaveTextContent(STATUS);
   });
 
   it('should follow backgroundColor and fall back to the theme', () => {
@@ -47,6 +43,14 @@ describe('ColorPill', () => {
 
     rerender(getColorPill());
     expect(getBackground(pill)).toBe('');
+  });
+
+  it('should let style change the color of the theme', () => {
+    const style = { [BACKGROUND_KEY]: '#87f2c0' } as React.CSSProperties;
+
+    render(getColorPill({ style }));
+
+    expect(getBackground(screen.getByTitle(STATUS))).toBe('#87f2c0');
   });
 
   it('should not add styles to the page for every pill and color', () => {

@@ -14,11 +14,18 @@ import { type ColorPillThemeType } from './ColorPill.themes';
 
 import s from './ColorPill.module.css';
 
+/** Each key of the theme is passed to the same key of `Pill`. */
+type PillThemeLinks = {
+  [K in keyof ColorPillThemeType as K extends `--crm-ui-kit-color-pill-${infer Name}`
+    ? `--crm-ui-kit-pill-${Name}`
+    : never]: `var(${K})`;
+};
+
 /**
  * Reads the `ColorPill` theme set on the same node. One constant for all
  * themes: a `Pill` theme built per instance would add a `<style>` for each.
  */
-const pillTheme: PillThemeType = {
+const pillTheme: PillThemeType & PillThemeLinks = {
   ...PillPrimaryTheme,
   '--crm-ui-kit-pill-font': 'var(--crm-ui-kit-color-pill-font)',
   '--crm-ui-kit-pill-font-weight': 'var(--crm-ui-kit-color-pill-font-weight)',
