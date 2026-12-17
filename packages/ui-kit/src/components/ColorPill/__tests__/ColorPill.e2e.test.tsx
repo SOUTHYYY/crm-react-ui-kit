@@ -28,6 +28,9 @@ const HEIGHTS = { s: 18, m: 24 };
 
 const TEXT_OFFSET = 6;
 
+/** The line of the text takes the whole pill, so tall marks are not cut. */
+const LINE_OFFSET = 0.5;
+
 /** The page of the tests has `PT Sans` itself, so another font is checked. */
 const FONT_STYLE = {
   '--crm-ui-kit-color-pill-font': 'Arial',
@@ -182,14 +185,14 @@ test.describe('ColorPill Measurements', () => {
 
       await expect(label).toHaveCSS('color', TEXT_COLOR);
       await expect(label).toHaveCSS('font-size', '13px');
-      await expect(label).toHaveCSS('line-height', '15px');
 
       const geometry = await pill.evaluate(getGeometry);
 
       expect(geometry.height).toBe(HEIGHTS[size]);
       expect(geometry.left).toBeCloseTo(TEXT_OFFSET, 1);
       expect(geometry.right).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(geometry.top).toBeCloseTo(geometry.bottom, 1);
+      expect(geometry.top).toBeCloseTo(LINE_OFFSET, 1);
+      expect(geometry.bottom).toBeCloseTo(LINE_OFFSET, 1);
     });
   }
 

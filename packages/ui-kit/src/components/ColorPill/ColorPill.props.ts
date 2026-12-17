@@ -16,8 +16,8 @@ export interface ColorPillProps
    * Pill size. The numbers come from `ColorPillPrimaryTheme`, another theme may
    * change them.
    *
-   * - `s` - height 18, text 13/15
-   * - `m` - height 24, text 13/15
+   * - `s` - height 18, text 13
+   * - `m` - height 24, text 13
    *
    * @default 'm'
    */

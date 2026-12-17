@@ -23,11 +23,15 @@ export const ColorPillPrimaryTheme: ColorPillThemeType = {
   '--crm-ui-kit-color-pill-size-s-height': '18px',
   '--crm-ui-kit-color-pill-size-s-padding': '0 6px',
   '--crm-ui-kit-color-pill-size-s-font-size': '13px',
-  '--crm-ui-kit-color-pill-size-s-line-height': '15px',
+  /**
+   * The line is almost as tall as the pill: its edges cut tall marks, such as
+   * Thai ones. The text stays where a line of 15px has it, because both are odd.
+   */
+  '--crm-ui-kit-color-pill-size-s-line-height': '17px',
   '--crm-ui-kit-color-pill-size-m-height': '24px',
   '--crm-ui-kit-color-pill-size-m-padding': '0 6px',
   '--crm-ui-kit-color-pill-size-m-font-size': '13px',
-  '--crm-ui-kit-color-pill-size-m-line-height': '15px',
+  '--crm-ui-kit-color-pill-size-m-line-height': '23px',
   '--crm-ui-kit-color-pill-border-radius':
     'var(--crm-ui-kit-border-radius-default)',
   /** Not `palette-text-primary`: colors of statuses stay light in the dark appearance. */
