@@ -19,8 +19,9 @@ export interface ColorPillProps
    */
   size?: 's' | 'm';
   /**
-   * Name of the status. It stays on one line and is trimmed with an ellipsis
-   * when it does not fit.
+   * Name of the status: text or inline elements such as `<b>`. It stays on one
+   * line and is trimmed with an ellipsis when it does not fit. Elements with
+   * their own box, such as `Text` or `Badge`, are cut without the ellipsis.
    */
   children?: React.ReactNode;
   /**

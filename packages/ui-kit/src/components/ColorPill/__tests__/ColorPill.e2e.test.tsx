@@ -28,6 +28,12 @@ const HEIGHTS = { s: 18, m: 24 };
 
 const TEXT_OFFSET = 6;
 
+/** The page of the tests has `PT Sans` itself, so another font is checked. */
+const FONT_STYLE = {
+  '--crm-ui-kit-color-pill-font': 'Arial',
+  '--crm-ui-kit-color-pill-font-weight': '700',
+} as React.CSSProperties;
+
 const sizeCombinations = multiCartesian<ColorPillTestProps>([
   { size: ['s', 'm'] },
 ]);
@@ -175,8 +181,6 @@ test.describe('ColorPill Measurements', () => {
       await expect(pill).toHaveCSS('opacity', '1');
 
       await expect(label).toHaveCSS('color', TEXT_COLOR);
-      await expect(label).toHaveCSS('font-family', /PT Sans/);
-      await expect(label).toHaveCSS('font-weight', '400');
       await expect(label).toHaveCSS('font-size', '13px');
       await expect(label).toHaveCSS('line-height', '15px');
 
@@ -205,6 +209,20 @@ test.describe('ColorPill Measurements', () => {
       await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
     });
   }
+
+  test('font of the theme', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ style: FONT_STYLE }}
+      />
+    );
+
+    const label = page.getByTitle('ColorPill').locator('span');
+
+    await expect(label).toHaveCSS('font-family', /^Arial/);
+    await expect(label).toHaveCSS('font-weight', '700');
+  });
 
   test('custom theme', async ({ mount, page, appearance }) => {
     await mount(
@@ -235,9 +253,11 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillOverflowPlaygroundItem appearance={appearance} props={{}} />
     );
 
-    const overflows = await page.locator('[title]').evaluateAll(getOverflow);
+    const pills = page.locator('[title]');
 
-    expect(overflows).toEqual(
+    await expect(pills).toHaveCount(2);
+
+    expect(await pills.evaluateAll(getOverflow)).toEqual(
       Array(2).fill({ isTrimmed: true, isInside: true })
     );
   });
