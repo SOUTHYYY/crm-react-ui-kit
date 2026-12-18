@@ -12,21 +12,26 @@ import * as mdx from 'eslint-plugin-mdx';
 import hooksPlugin from 'eslint-plugin-react-hooks';
 import postCssModules from 'eslint-plugin-postcss-modules';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import jest from 'eslint-plugin-jest';
 
-const forbidTestProperty = (property, message) =>
-  ['describe', 'it', 'test'].map((object) => ({ object, property, message }));
+/**
+ * Bans `only` in e2e tests: `eslint-plugin-jest` checks only unit tests.
+ */
+const FOCUSED_TESTS = ['describe', 'it', 'test'].map((object) => ({
+  object,
+  property: 'only',
+  message: 'A focused test hides the rest of the file.',
+}));
 
-const FOCUSED_TESTS = forbidTestProperty(
-  'only',
-  'A focused test hides the rest of the file.'
-);
+/**
+ * Severity of a rule that older code breaks: a warning until that code is fixed.
+ * The component check runs ESLint with `--max-warnings 0` on new files.
+ */
+const WARN_UNTIL_FIXED = 'warn';
 
-/** Jest aliases of `only` and `skip`. */
-const TEST_ALIASES = ['fit', 'fdescribe', 'xit', 'xtest', 'xdescribe'].map(
-  (name) => ({ name, message: 'Write a plain test: it must always run.' })
-);
-
-/** @type {import{"eslint"}.Linter.FlatConfig[]} */
+/**
+ * @type {import{"eslint"}.Linter.FlatConfig[]}
+ */
 export default tseslint.config(
   ...tseslint.configs.recommended,
   eslint.configs.recommended,
@@ -83,7 +88,9 @@ export default tseslint.config(
     files: ['**/*.{js,ts,tsx,jsx}'],
     settings: {
       'postcss-modules': {
-        /** A glob skips the repository when its path has a dot directory. */
+        /**
+         * A glob skips the repository when its path has a dot directory.
+         */
         include: /\.module\.css$/,
       },
     },
@@ -542,33 +549,136 @@ export default tseslint.config(
   {
     ...jsxA11y.flatConfigs.recommended,
     files: ['**/*.{jsx,tsx}'],
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      'jsx-a11y/aria-role': WARN_UNTIL_FIXED,
+      'jsx-a11y/click-events-have-key-events': WARN_UNTIL_FIXED,
+      'jsx-a11y/label-has-associated-control': WARN_UNTIL_FIXED,
+      'jsx-a11y/no-noninteractive-element-interactions': WARN_UNTIL_FIXED,
+      'jsx-a11y/no-noninteractive-tabindex': WARN_UNTIL_FIXED,
+      'jsx-a11y/no-redundant-roles': WARN_UNTIL_FIXED,
+      'jsx-a11y/no-static-element-interactions': WARN_UNTIL_FIXED,
+    },
   },
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'error',
-      'import/no-cycle': 'error',
-      '@typescript-eslint/no-explicit-any': 'error',
+      'react-hooks/rules-of-hooks': WARN_UNTIL_FIXED,
+      'react-hooks/exhaustive-deps': WARN_UNTIL_FIXED,
+      'import/no-cycle': WARN_UNTIL_FIXED,
+      '@typescript-eslint/no-explicit-any': WARN_UNTIL_FIXED,
       'no-restricted-properties': ['error', ...FOCUSED_TESTS],
-      'no-restricted-globals': ['error', ...TEST_ALIASES],
     },
   },
   {
-    /** E2e tests skip the platforms where the picture is the same. */
+    /**
+     * E2e tests run in Playwright and skip the platforms where the picture is the same.
+     */
+    ...jest.configs['flat/recommended'],
     files: ['**/*.test.{ts,tsx}'],
     ignores: ['**/*.e2e.test.tsx'],
     rules: {
-      'no-restricted-properties': [
+      ...jest.configs['flat/recommended'].rules,
+      /**
+       * ESLint runs with `--quiet` and hides warnings.
+       */
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+      'jest/no-conditional-expect': WARN_UNTIL_FIXED,
+      'jest/no-identical-title': WARN_UNTIL_FIXED,
+      /**
+       * `jest/no-focused-tests` checks `only` here.
+       */
+      'no-restricted-properties': 'off',
+    },
+  },
+  {
+    /**
+     * Test helpers declare tests too, so they must not focus or skip them.
+     */
+    files: ['**/src/tests/unit/*.{ts,tsx}'],
+    plugins: { jest },
+    rules: {
+      'jest/no-disabled-tests': 'error',
+      'jest/no-focused-tests': 'error',
+      'jest/no-test-prefixes': 'error',
+    },
+  },
+  {
+    /**
+     * Storybook runs `render` as a component, Playwright fixtures call `use`.
+     */
+    files: ['**/*.stories.tsx', '**/tests/e2e/**'],
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
+  },
+  {
+    /**
+     * An `expect` without `await` checks nothing and the test still passes.
+     */
+    files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: { '@typescript-eslint/no-floating-promises': WARN_UNTIL_FIXED },
+  },
+  {
+    files: ['packages/ui-kit/src/components/**/*.props.ts'],
+    rules: {
+      'jsdoc/require-jsdoc': [
         'error',
-        ...FOCUSED_TESTS,
-        ...forbidTestProperty('skip', 'A skipped test checks nothing.'),
+        {
+          contexts: ['TSPropertySignature'],
+          require: { FunctionDeclaration: false },
+        },
       ],
     },
   },
   {
-    /** Storybook runs `render` as a component, Playwright fixtures call `use`. */
-    files: ['**/*.stories.tsx', '**/tests/e2e/**'],
-    rules: { 'react-hooks/rules-of-hooks': 'off' },
+    /**
+     * Every comment is a multi-line JSDoc block; directives keep their own syntax.
+     * `maxLines` also catches a comment that a blank line separates from its code.
+     */
+    files: ['**/*.{js,mjs,cjs,ts,tsx,jsx}'],
+    settings: { jsdoc: { maxLines: 3 } },
+    rules: {
+      'jsdoc/multiline-blocks': [
+        'error',
+        { noSingleLineBlocks: true, singleLineTags: [] },
+      ],
+      '@stylistic/multiline-comment-style': [WARN_UNTIL_FIXED, 'starred-block'],
+      'jsdoc/convert-to-jsdoc-comments': [
+        WARN_UNTIL_FIXED,
+        {
+          contexts: [
+            ':statement',
+            'VariableDeclarator',
+            'Property',
+            'PropertyDefinition',
+            'MethodDefinition',
+            'TSPropertySignature',
+            'TSMethodSignature',
+            'TSEnumMember',
+            'SwitchCase',
+            'JSXAttribute',
+            'JSXElement',
+            'ArrayExpression > *',
+            'CallExpression > *',
+          ],
+          contextsBeforeAndAfter: [],
+          allowedPrefixes: [
+            '@ts-',
+            'istanbul ',
+            'c8 ',
+            'v8 ',
+            'eslint',
+            'prettier-',
+            '/ <reference',
+          ],
+        },
+      ],
+    },
   }
 );

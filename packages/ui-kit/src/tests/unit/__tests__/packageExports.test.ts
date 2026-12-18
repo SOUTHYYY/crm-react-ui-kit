@@ -15,17 +15,26 @@ const components = readdirSync(COMPONENTS_DIR).filter(
   (name) => !INTERNAL.includes(name) && name !== 'Label'
 );
 
+const componentsWithStyles = components.filter((name) =>
+  existsSync(join(COMPONENTS_DIR, name, `${name}.module.css`))
+);
+
 describe('package.json', () => {
   it.each(components)('should export %s', (name) => {
-    const hasStyles = existsSync(
-      join(COMPONENTS_DIR, name, `${name}.module.css`)
+    expect(manifest.exports).toHaveProperty(
+      [`./${name}`],
+      `./dist/components/${name}/index.js`
     );
+    expect(manifest.typesVersions['*']).toHaveProperty(
+      [name],
+      [`./dist/components/${name}/index.d.ts`]
+    );
+  });
 
-    expect(manifest.exports).toHaveProperty([`./${name}`]);
-    expect(manifest.typesVersions['*']).toHaveProperty([name]);
-
-    if (hasStyles) {
-      expect(manifest.exports).toHaveProperty([`./assets/${name}.css`]);
-    }
+  it.each(componentsWithStyles)('should export the styles of %s', (name) => {
+    expect(manifest.exports).toHaveProperty(
+      [`./assets/${name}.css`],
+      `./dist/assets/${name}.css`
+    );
   });
 });
