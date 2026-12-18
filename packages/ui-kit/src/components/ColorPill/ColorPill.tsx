@@ -3,18 +3,16 @@ import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 
-import {
-  Pill,
-  PillPrimaryTheme,
-  type PillThemeType,
-} from '@ui-kit/components/Pill';
+import { Pill, type PillThemeType } from '@ui-kit/components/Pill';
 
 import { type ColorPillProps } from './ColorPill.props';
 import { type ColorPillThemeType } from './ColorPill.themes';
 
 import s from './ColorPill.module.css';
 
-/** Each key of the theme is passed to the same key of `Pill`. */
+/**
+ * Each key of the `ColorPill` theme feeds the `Pill` key with the same name.
+ */
 type PillThemeLinks = {
   [K in keyof ColorPillThemeType as K extends `--crm-ui-kit-color-pill-${infer Name}`
     ? `--crm-ui-kit-pill-${Name}`
@@ -22,58 +20,45 @@ type PillThemeLinks = {
 };
 
 /**
- * Reads the `ColorPill` theme set on the same node. One constant for all
- * themes: a `Pill` theme built per instance would add a `<style>` for each.
+ * One constant for all `ColorPill` themes: a `Pill` theme built per instance
+ * would add a `<style>` for each. It reads the `ColorPill` theme from the node
+ * where `Pill` puts `className`: if `Pill` moved `className` off its root, the
+ * `var()` links would find nothing. A status has no border and no overlay.
  */
 const pillTheme: PillThemeType & PillThemeLinks = {
-  ...PillPrimaryTheme,
-  '--crm-ui-kit-pill-font': 'var(--crm-ui-kit-color-pill-font)',
-  '--crm-ui-kit-pill-font-weight': 'var(--crm-ui-kit-color-pill-font-weight)',
-  '--crm-ui-kit-pill-size-s-height':
-    'var(--crm-ui-kit-color-pill-size-s-height)',
-  '--crm-ui-kit-pill-size-s-padding':
-    'var(--crm-ui-kit-color-pill-size-s-padding)',
-  '--crm-ui-kit-pill-size-s-font-size':
-    'var(--crm-ui-kit-color-pill-size-s-font-size)',
-  '--crm-ui-kit-pill-size-s-line-height':
-    'var(--crm-ui-kit-color-pill-size-s-line-height)',
-  '--crm-ui-kit-pill-size-m-height':
-    'var(--crm-ui-kit-color-pill-size-m-height)',
-  '--crm-ui-kit-pill-size-m-padding':
-    'var(--crm-ui-kit-color-pill-size-m-padding)',
-  '--crm-ui-kit-pill-size-m-font-size':
-    'var(--crm-ui-kit-color-pill-size-m-font-size)',
-  '--crm-ui-kit-pill-size-m-line-height':
-    'var(--crm-ui-kit-color-pill-size-m-line-height)',
-  '--crm-ui-kit-pill-border-width': '0',
-  '--crm-ui-kit-pill-border-radius':
-    'var(--crm-ui-kit-color-pill-border-radius)',
   '--crm-ui-kit-pill-color': 'var(--crm-ui-kit-color-pill-color)',
   '--crm-ui-kit-pill-background-color':
     'var(--crm-ui-kit-color-pill-background-color)',
+  '--crm-ui-kit-pill-overlay-color': 'transparent',
+  '--crm-ui-kit-pill-border-color': 'transparent',
+  '--crm-ui-kit-pill-focused-border-color': 'transparent',
+  '--crm-ui-kit-pill-invalid-border-color': 'transparent',
+  '--crm-ui-kit-pill-height': 'var(--crm-ui-kit-color-pill-height)',
+  '--crm-ui-kit-pill-padding': 'var(--crm-ui-kit-color-pill-padding)',
+  '--crm-ui-kit-pill-font': 'var(--crm-ui-kit-color-pill-font)',
+  '--crm-ui-kit-pill-font-size': 'var(--crm-ui-kit-color-pill-font-size)',
+  '--crm-ui-kit-pill-line-height': 'var(--crm-ui-kit-color-pill-line-height)',
+  '--crm-ui-kit-pill-font-weight': 'var(--crm-ui-kit-color-pill-font-weight)',
+  '--crm-ui-kit-pill-border-width': '0',
+  '--crm-ui-kit-pill-border-radius':
+    'var(--crm-ui-kit-color-pill-border-radius)',
+  '--crm-ui-kit-pill-disabled-opacity': '1',
 };
 
 /**
- * Status on a colored background.
+ * Status, such as a pipeline stage, on a colored background.
  */
 export const ColorPill = forwardRef<HTMLSpanElement, ColorPillProps>(
   (props, ref) => {
-    const { theme, backgroundColor, className, style, ...rest } = props;
+    const { theme, className, ...rest } = props;
 
     const themeClassName = useThemeClassName<ColorPillThemeType>(theme);
-
-    /** `Pill` would blend a translucent `backgroundColor` with the theme. */
-    const rootStyle = {
-      '--crm-ui-kit-color-pill-background-color': backgroundColor,
-      ...style,
-    } as React.CSSProperties;
 
     return (
       <Pill
         ref={ref}
         theme={pillTheme}
         className={cx(s.color_pill, themeClassName, className)}
-        style={rootStyle}
         {...rest}
       />
     );

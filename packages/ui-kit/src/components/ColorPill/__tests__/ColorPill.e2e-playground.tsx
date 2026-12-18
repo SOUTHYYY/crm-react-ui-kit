@@ -2,90 +2,125 @@ import React from 'react';
 
 import {
   ComponentPlayground,
-  ComponentPlaygroundProps,
+  type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
-
-import { Text, TextPrimaryTheme } from '@ui-kit/components/Text';
 
 import {
   ColorPill,
-  ColorPillPrimaryTheme,
+  ColorPillSmallTheme,
+  ColorPillTheme,
   type ColorPillProps,
   type ColorPillThemeType,
 } from '..';
 
-type PlaygroundProps = ComponentPlaygroundProps<Partial<ColorPillProps>>;
+const LONG_TEXT_ES = 'Esperando la confirmación del cliente';
+const LONG_TEXT_PT = 'Solicitação de orçamento em andamento';
+const LONG_WORD = 'Otorrinolaringologista';
 
-const LONG_TEXT = 'Presupuesto enviado y pendiente de aprobación';
-const LONG_WORD = 'Desproporcionadamente';
-
-const STATUSES = [
-  ['In progress', '#98cbff'],
-  ['Decision making', '#ffce5a'],
-  ['Qualification', '#fff000'],
-  ['Contract discussion', '#87f2c0'],
-  ['Closed - won', '#ccff66'],
-  ['Closed - lost', '#f2f3f4'],
+/**
+ * Stages of the examples in the design; the first one has the theme color.
+ */
+const STAGE_COLORS: Array<[string, string | null]> = [
+  ['ColorPill', null],
+  ['Contract discussion', '#FFCE5A'],
+  ['Initial contact', '#FFF000'],
+  ['Closed - won', '#87F2C0'],
+  ['Paid', '#CCFF66'],
+  ['Draft', '#F2F3F4'],
 ];
 
-const DarkColorPillTheme: ColorPillThemeType = {
-  ...ColorPillPrimaryTheme,
-  '--crm-ui-kit-color-pill-color': 'var(--crm-ui-kit-color-white)',
-  '--crm-ui-kit-color-pill-background-color':
-    'var(--crm-ui-kit-color-flush-mahogany)',
+/**
+ * Builds one theme per stage color once, as a consumer does.
+ */
+const createStageThemes = (
+  theme: ColorPillThemeType
+): Array<[string, ColorPillThemeType]> =>
+  STAGE_COLORS.map(([name, color]) => [
+    name,
+    color
+      ? { ...theme, '--crm-ui-kit-color-pill-background-color': color }
+      : theme,
+  ]);
+
+const STAGE_THEMES = {
+  ColorPillTheme: createStageThemes(ColorPillTheme),
+  ColorPillSmallTheme: createStageThemes(ColorPillSmallTheme),
 };
 
-/** Differs from the pill, so a background that shows through is visible. */
-const SURFACE_STYLE: React.CSSProperties = {
+/**
+ * Background of the frame under the pill, as in the examples of the design.
+ */
+const FIELD_STYLE: React.CSSProperties = {
   padding: 8,
   background: 'var(--crm-ui-kit-palette-background-primary-disabled)',
 };
 
-const NARROW_SURFACE_STYLE: React.CSSProperties = {
-  ...SURFACE_STYLE,
+const NARROW_FIELD_STYLE: React.CSSProperties = {
+  ...FIELD_STYLE,
   width: 120,
 };
 
 const ROW_STYLE: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
+  gap: 4,
 };
+
+const STRETCHED_STYLE: React.CSSProperties = { width: '100%' };
+
+interface ColorPillPlaygroundProps
+  extends ComponentPlaygroundProps<Partial<ColorPillProps>> {
+  /**
+   * Theme of every pill of the item.
+   */
+  theme: ColorPillThemeType;
+}
+
+interface ColorPillStageColorsPlaygroundProps
+  extends ComponentPlaygroundProps<Partial<ColorPillProps>> {
+  /**
+   * Theme that the stage colors are laid over. A name, not the object:
+   * Playwright copies the props of a mounted component.
+   */
+  themeName: keyof typeof STAGE_THEMES;
+}
 
 export const ColorPillPlaygroundItem = ({
   appearance,
   props,
-}: PlaygroundProps) => (
+  theme,
+}: ColorPillPlaygroundProps) => (
   <ComponentPlayground<Partial<ColorPillProps>>
     appearance={appearance}
     props={props}
   >
-    {(p) => (
-      <div style={SURFACE_STYLE}>
-        <ColorPill {...p} theme={ColorPillPrimaryTheme}>
-          ColorPill
+    {({ children = 'ColorPill', ...p }) => (
+      <div style={FIELD_STYLE}>
+        <ColorPill {...p} theme={theme} data-testid="color-pill">
+          {children}
         </ColorPill>
       </div>
     )}
   </ComponentPlayground>
 );
 
-export const ColorPillStatusesPlaygroundItem = ({
+export const ColorPillStageColorsPlaygroundItem = ({
   appearance,
   props,
-}: PlaygroundProps) => (
+  themeName,
+}: ColorPillStageColorsPlaygroundProps) => (
   <ComponentPlayground<Partial<ColorPillProps>>
     appearance={appearance}
     props={props}
   >
     {(p) => (
-      <div style={ROW_STYLE}>
-        {STATUSES.map(([name, color]) => (
+      <div style={{ ...FIELD_STYLE, ...ROW_STYLE }}>
+        {STAGE_THEMES[themeName].map(([name, stageTheme]) => (
           <ColorPill
             key={name}
             {...p}
-            theme={ColorPillPrimaryTheme}
-            backgroundColor={color}
+            theme={stageTheme}
+            data-testid="color-pill"
           >
             {name}
           </ColorPill>
@@ -95,19 +130,32 @@ export const ColorPillStatusesPlaygroundItem = ({
   </ComponentPlayground>
 );
 
-export const ColorPillCustomThemePlaygroundItem = ({
+export const ColorPillEllipsisPlaygroundItem = ({
   appearance,
   props,
-}: PlaygroundProps) => (
+  theme,
+}: ColorPillPlaygroundProps) => (
   <ComponentPlayground<Partial<ColorPillProps>>
     appearance={appearance}
     props={props}
   >
     {(p) => (
-      <div style={SURFACE_STYLE}>
-        <ColorPill {...p} theme={DarkColorPillTheme}>
-          ColorPill
+      <div style={NARROW_FIELD_STYLE}>
+        <ColorPill {...p} theme={theme} data-testid="color-pill">
+          {LONG_TEXT_ES}
         </ColorPill>
+        <ColorPill {...p} theme={theme} data-testid="color-pill">
+          {LONG_WORD}
+        </ColorPill>
+
+        <div style={{ ...ROW_STYLE, marginTop: 4 }}>
+          <ColorPill {...p} theme={theme} data-testid="color-pill">
+            {LONG_WORD}
+          </ColorPill>
+          <ColorPill {...p} theme={theme} data-testid="color-pill">
+            {LONG_TEXT_PT}
+          </ColorPill>
+        </div>
       </div>
     )}
   </ComponentPlayground>
@@ -116,63 +164,22 @@ export const ColorPillCustomThemePlaygroundItem = ({
 export const ColorPillStretchedPlaygroundItem = ({
   appearance,
   props,
-}: PlaygroundProps) => (
+  theme,
+}: ColorPillPlaygroundProps) => (
   <ComponentPlayground<Partial<ColorPillProps>>
     appearance={appearance}
     props={props}
   >
     {(p) => (
-      <div style={NARROW_SURFACE_STYLE}>
+      <div style={NARROW_FIELD_STYLE}>
         <ColorPill
           {...p}
-          theme={ColorPillPrimaryTheme}
-          style={{ width: '100%' }}
+          theme={theme}
+          style={STRETCHED_STYLE}
+          data-testid="color-pill"
         >
           ColorPill
         </ColorPill>
-      </div>
-    )}
-  </ComponentPlayground>
-);
-
-export const ColorPillEmptyPlaygroundItem = ({
-  appearance,
-  props,
-}: PlaygroundProps) => (
-  <ComponentPlayground<Partial<ColorPillProps>>
-    appearance={appearance}
-    props={props}
-  >
-    {(p) => (
-      <div style={SURFACE_STYLE}>
-        <ColorPill {...p} theme={ColorPillPrimaryTheme} />
-      </div>
-    )}
-  </ComponentPlayground>
-);
-
-export const ColorPillOverflowPlaygroundItem = ({
-  appearance,
-  props,
-}: PlaygroundProps) => (
-  <ComponentPlayground<Partial<ColorPillProps>>
-    appearance={appearance}
-    props={props}
-  >
-    {(p) => (
-      <div style={NARROW_SURFACE_STYLE}>
-        <ColorPill {...p} theme={ColorPillPrimaryTheme}>
-          {LONG_TEXT}
-        </ColorPill>
-
-        <div style={{ ...ROW_STYLE, marginTop: 8 }}>
-          <Text size="ms" theme={TextPrimaryTheme}>
-            Sales
-          </Text>
-          <ColorPill {...p} theme={ColorPillPrimaryTheme}>
-            {LONG_WORD}
-          </ColorPill>
-        </div>
       </div>
     )}
   </ComponentPlayground>

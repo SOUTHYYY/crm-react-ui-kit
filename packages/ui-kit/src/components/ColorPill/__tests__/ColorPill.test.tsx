@@ -3,22 +3,34 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ColorPill, ColorPillPrimaryTheme, type ColorPillProps } from '..';
+import {
+  ColorPill,
+  ColorPillSmallTheme,
+  ColorPillTheme,
+  type ColorPillProps,
+  type ColorPillThemeType,
+} from '..';
 
 import '@testing-library/jest-dom';
 
-const STATUS = 'Presupuesto enviado y pendiente de aprobación';
+const TEST_ID = 'ColorPill';
 
-const getColorPill = (props: Partial<ColorPillProps> = {}) => (
-  <ColorPill theme={ColorPillPrimaryTheme} {...props}>
-    {STATUS}
-  </ColorPill>
-);
+const STATUS = 'Contract discussion';
 
-const BACKGROUND_KEY = '--crm-ui-kit-color-pill-background-color';
+const ContractStageTheme: ColorPillThemeType = {
+  ...ColorPillTheme,
+  '--crm-ui-kit-color-pill-background-color': '#FFCE5A',
+};
 
-const getBackground = (element: HTMLElement) =>
-  element.style.getPropertyValue(BACKGROUND_KEY);
+const renderColorPill = (props: Partial<ColorPillProps> = {}) => {
+  render(
+    <ColorPill theme={ColorPillTheme} data-testid={TEST_ID} {...props}>
+      {STATUS}
+    </ColorPill>
+  );
+
+  return screen.getByTestId(TEST_ID);
+};
 
 const countStyles = () => document.querySelectorAll('style').length;
 
@@ -26,46 +38,42 @@ describe('ColorPill', () => {
   itFollowsComponentContract({
     component: ColorPill,
     displayName: 'ColorPill',
-    props: { theme: ColorPillPrimaryTheme, children: STATUS },
+    props: { theme: ColorPillTheme, children: STATUS },
   });
 
-  it('should follow backgroundColor and fall back to the theme', () => {
-    const { rerender } = render(getColorPill({ backgroundColor: '#ffce5a' }));
-    const pill = screen.getByTitle(STATUS);
+  describe('title', () => {
+    it('should repeat the status name', () => {
+      const pill = renderColorPill();
 
-    expect(getBackground(pill)).toBe('#ffce5a');
+      expect(pill).toHaveAttribute('title', STATUS);
+    });
 
-    rerender(getColorPill({ backgroundColor: '#87f2c0' }));
-    expect(getBackground(pill)).toBe('#87f2c0');
+    it.each([
+      ['replaced by the title of the consumer', 'Stage of the deal'],
+      ['removed by an empty title', ''],
+    ])('should be %s', (_, title) => {
+      const pill = renderColorPill({ title });
 
-    rerender(getColorPill({ backgroundColor: '' }));
-    expect(getBackground(pill)).toBe('');
-
-    rerender(getColorPill());
-    expect(getBackground(pill)).toBe('');
+      expect(pill).toHaveAttribute('title', title);
+    });
   });
 
-  it('should let style change the color of the theme', () => {
-    const style = { [BACKGROUND_KEY]: '#87f2c0' } as React.CSSProperties;
-
-    render(getColorPill({ style }));
-
-    expect(getBackground(screen.getByTitle(STATUS))).toBe('#87f2c0');
-  });
-
-  it('should not add styles to the page for every pill and color', () => {
-    render(getColorPill());
+  it('should add one style for a theme however many pills use it', () => {
+    render(<ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>);
 
     const stylesCount = countStyles();
 
     render(
       <React.Fragment>
-        {getColorPill({ backgroundColor: '#ffce5a' })}
-        {getColorPill({ backgroundColor: '#87f2c0' })}
-        {getColorPill({ backgroundColor: '#f2f3f4', size: 's' })}
+        <ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>
+        <ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>
       </React.Fragment>
     );
 
     expect(countStyles()).toBe(stylesCount);
+
+    render(<ColorPill theme={ContractStageTheme}>{STATUS}</ColorPill>);
+
+    expect(countStyles()).toBe(stylesCount + 1);
   });
 });

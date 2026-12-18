@@ -5,43 +5,96 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { ColorPill, ColorPillPrimaryTheme, type ColorPillProps } from '..';
+import {
+  ColorPill,
+  ColorPillSmallTheme,
+  ColorPillTheme,
+  type ColorPillThemeType,
+} from '..';
 
-const sizes: Array<NonNullable<ColorPillProps['size']>> = ['s', 'm'];
+const BACKGROUND_KEY = '--crm-ui-kit-color-pill-background-color';
 
-const statuses = [
-  { name: i18n.t('In progress'), color: '#98cbff' },
-  { name: i18n.t('Decision making'), color: '#ffce5a' },
-  { name: i18n.t('Qualification'), color: '#fff000' },
-  { name: i18n.t('Contract discussion'), color: '#87f2c0' },
-  { name: i18n.t('Closed - won'), color: '#ccff66' },
-  { name: i18n.t('Closed - lost'), color: '#f2f3f4' },
+const ContractStageTheme: ColorPillThemeType = {
+  ...ColorPillTheme,
+  [BACKGROUND_KEY]: '#FFCE5A',
+};
+
+/**
+ * Stages of the examples in the design; the first one has the theme color.
+ */
+const STAGE_COLORS: Array<[string, string | null]> = [
+  ['ColorPill', null],
+  ['Contract discussion', '#FFCE5A'],
+  ['Initial contact', '#FFF000'],
+  ['Closed - won', '#87F2C0'],
+  ['Paid', '#CCFF66'],
+  ['Draft', '#F2F3F4'],
 ];
 
+/**
+ * Builds one theme per stage color once, as a consumer does.
+ */
+const createStageThemes = (
+  theme: ColorPillThemeType
+): Array<[string, ColorPillThemeType]> =>
+  STAGE_COLORS.map(([name, color]) => [
+    name,
+    color ? { ...theme, [BACKGROUND_KEY]: color } : theme,
+  ]);
+
+const STAGE_THEMES = [
+  createStageThemes(ColorPillTheme),
+  createStageThemes(ColorPillSmallTheme),
+];
+
+const SmallContractStageTheme: ColorPillThemeType = {
+  ...ColorPillSmallTheme,
+  [BACKGROUND_KEY]: '#FFCE5A',
+};
+
+const ClosedWonStageTheme: ColorPillThemeType = {
+  ...ColorPillTheme,
+  [BACKGROUND_KEY]: '#87F2C0',
+};
+
 const themeMap = {
-  ColorPillPrimaryTheme,
+  ContractStageTheme,
+  ColorPillTheme,
+  ColorPillSmallTheme,
 };
 
 const USAGE = `
-import {
-  ColorPill,
-  ColorPillPrimaryTheme,
-} from '@kommo-crm/crm-react-ui-kit/ColorPill';
+import { ColorPill, ColorPillTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
+
+const ContractStageTheme = {
+  ...ColorPillTheme,
+  '--crm-ui-kit-color-pill-background-color': '#FFCE5A',
+};
 
 function App() {
   return (
-    <ColorPill theme={ColorPillPrimaryTheme} backgroundColor="#98cbff">
-      ${i18n.t('In progress')}
-    </ColorPill>
+    <ColorPill theme={ContractStageTheme}>${i18n.t('Contract discussion')}</ColorPill>
   );
 }
 `;
 
 const ROW_STYLE: React.CSSProperties = {
   display: 'flex',
-  flexWrap: 'wrap',
   alignItems: 'center',
   gap: 8,
+};
+
+const COLUMN_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+};
+
+const NARROW_PARENT_STYLE: React.CSSProperties = {
+  display: 'flex',
+  width: 150,
+  padding: 6,
+  border: '1px dashed var(--crm-ui-kit-palette-border-default)',
 };
 
 const meta = {
@@ -49,10 +102,7 @@ const meta = {
   parameters: {
     ...CanvasCentered,
     docs: {
-      source: {
-        code: USAGE,
-        language: 'jsx',
-      },
+      source: { code: USAGE, language: 'jsx' },
     },
   },
   component: ColorPill,
@@ -62,16 +112,11 @@ const meta = {
       options: Object.keys(themeMap),
       mapping: themeMap,
     },
-    size: { control: 'inline-radio', options: sizes },
-    backgroundColor: { control: 'color' },
     children: { control: 'text' },
-    title: { control: 'text' },
   },
   args: {
-    theme: ColorPillPrimaryTheme,
-    size: 'm',
-    backgroundColor: '#98cbff',
-    children: i18n.t('In progress'),
+    theme: ContractStageTheme,
+    children: i18n.t('Contract discussion'),
   },
 } satisfies Meta<typeof ColorPill>;
 
@@ -81,46 +126,44 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Sizes: Story = {
-  parameters: {
-    controls: { exclude: /size/ },
-  },
+export const StageColors: Story = {
+  parameters: { controls: { exclude: /^(theme|children)$/ } },
   render: (props) => (
-    <div style={ROW_STYLE}>
-      {sizes.map((size) => (
-        <ColorPill key={size} {...props} size={size} />
-      ))}
-    </div>
-  ),
-};
-
-export const Colors: Story = {
-  parameters: {
-    controls: { exclude: /backgroundColor|children|title/ },
-  },
-  render: (props) => (
-    <div style={ROW_STYLE}>
-      {statuses.map(({ name, color }) => (
-        <ColorPill key={name} {...props} backgroundColor={color}>
-          {name}
-        </ColorPill>
+    <div style={COLUMN_STYLE}>
+      {STAGE_THEMES.map((stages, index) => (
+        <div key={index} style={ROW_STYLE}>
+          {stages.map(([name, theme]) => (
+            <ColorPill key={name} {...props} theme={theme}>
+              {i18n.t(name)}
+            </ColorPill>
+          ))}
+        </div>
       ))}
     </div>
   ),
 };
 
 export const Ellipsis: Story = {
-  args: {
-    children: i18n.t('Long text that will be truncated.'),
-  },
+  parameters: { controls: { exclude: /^theme$/ } },
+  args: { children: i18n.t('Long text that will be truncated.') },
   render: (props) => (
-    <div style={{ width: 120 }}>
-      <ColorPill {...props} />
+    <div style={COLUMN_STYLE}>
+      <div style={NARROW_PARENT_STYLE}>
+        <ColorPill {...props} theme={SmallContractStageTheme} />
+      </div>
+      <div style={NARROW_PARENT_STYLE}>
+        <ColorPill {...props} theme={ClosedWonStageTheme} />
+      </div>
     </div>
   ),
 };
 
-export const ColorPillPrimary: Story = {
+export const ColorPillThemeStory: Story = {
   tags: ['!dev'],
-  args: { theme: ColorPillPrimaryTheme, backgroundColor: undefined },
+  args: { theme: ColorPillTheme, children: i18n.t('ColorPill') },
+};
+
+export const ColorPillSmallThemeStory: Story = {
+  tags: ['!dev'],
+  args: { theme: ColorPillSmallTheme, children: i18n.t('ColorPill') },
 };

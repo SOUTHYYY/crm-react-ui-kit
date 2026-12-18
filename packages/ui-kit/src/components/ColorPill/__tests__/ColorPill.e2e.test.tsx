@@ -3,59 +3,80 @@ import { expect } from '@playwright/experimental-ct-react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
-import { multiCartesian, prettyProps } from '@ui-kit/tests/e2e/utils';
 import { Platform } from '@ui-kit/lib/platform';
 
-import { type ColorPillProps } from '..';
+import {
+  ColorPillSmallTheme,
+  ColorPillTheme,
+  type ColorPillProps,
+  type ColorPillThemeType,
+} from '..';
 
 import {
-  ColorPillCustomThemePlaygroundItem,
-  ColorPillEmptyPlaygroundItem,
-  ColorPillOverflowPlaygroundItem,
+  ColorPillEllipsisPlaygroundItem,
   ColorPillPlaygroundItem,
-  ColorPillStatusesPlaygroundItem,
+  ColorPillStageColorsPlaygroundItem,
   ColorPillStretchedPlaygroundItem,
 } from './ColorPill.e2e-playground';
 
 type ColorPillTestProps = Partial<ColorPillProps>;
 
+const TEST_ID = 'color-pill';
+
+const THEMES: Array<
+  ['ColorPillTheme' | 'ColorPillSmallTheme', ColorPillThemeType]
+> = [
+  ['ColorPillTheme', ColorPillTheme],
+  ['ColorPillSmallTheme', ColorPillSmallTheme],
+];
+
+const ContractStageTheme: ColorPillThemeType = {
+  ...ColorPillTheme,
+  '--crm-ui-kit-color-pill-background-color': '#FFCE5A',
+};
+
+const RejectedStatusTheme: ColorPillThemeType = {
+  ...ColorPillTheme,
+  '--crm-ui-kit-color-pill-color': '#FFFFFF',
+  '--crm-ui-kit-color-pill-background-color': '#CE3942',
+};
+
+/**
+ * Values of the design; they are the same in both appearances.
+ */
+const HEIGHTS: Record<string, number> = {
+  ColorPillTheme: 24,
+  ColorPillSmallTheme: 18,
+};
+
+const LINE_HEIGHT = 15;
+const TEXT_OFFSET = 6;
 const THEME_BACKGROUND = 'rgb(152, 203, 255)';
 const TEXT_COLOR = 'rgb(54, 59, 68)';
+const NO_OVERLAY = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
 
-const TRANSLUCENT_BACKGROUND = 'rgba(206, 57, 66, 0.3)';
+/**
+ * Has marks above and below the line.
+ */
+const TALL_TEXT = 'ที่นี่ปู่ผู้ใหญ่';
 
-const HEIGHTS = { s: 18, m: 24 };
-
-const TEXT_OFFSET = 6;
-
-/** The line takes almost the whole pill, so it does not cut tall marks. */
-const LINE_OFFSET = 0.5;
-
-/** The page of the tests has `PT Sans` itself, so another font is checked. */
+/**
+ * The page of the tests has `PT Sans` itself, so another font is checked.
+ */
 const FONT_STYLE = {
   '--crm-ui-kit-color-pill-font': 'Arial',
   '--crm-ui-kit-color-pill-font-weight': '700',
 } as React.CSSProperties;
 
-const HEIGHT_STYLE = {
-  '--crm-ui-kit-color-pill-size-m-height': '20px',
-} as React.CSSProperties;
-
-const sizeCombinations = multiCartesian<ColorPillTestProps>([
-  { size: ['s', 'm'] },
-]);
-
-const emptyCombinations = multiCartesian<ColorPillTestProps>([{}]);
-
-const backgroundCases: Array<[ColorPillTestProps, string]> = [
-  [{}, THEME_BACKGROUND],
-  [{ backgroundColor: '' }, THEME_BACKGROUND],
-  [{ backgroundColor: '#ffce5a' }, 'rgb(255, 206, 90)'],
-  [{ backgroundColor: TRANSLUCENT_BACKGROUND }, TRANSLUCENT_BACKGROUND],
+const stateCases: Array<[string, ColorPillTestProps]> = [
+  ['default', {}],
+  ['empty', { children: '' }],
 ];
 
-/** Runs in the browser. */
-const getGeometry = (pill: Element) => {
+/**
+ * Runs in the browser.
+ */
+const measureGeometry = (pill: Element) => {
   const root = pill.getBoundingClientRect();
   const text = pill.firstElementChild!.getBoundingClientRect();
 
@@ -68,8 +89,10 @@ const getGeometry = (pill: Element) => {
   };
 };
 
-/** Runs in the browser. */
-const getOverflow = (pills: Element[]) =>
+/**
+ * Runs in the browser.
+ */
+const measureOverflow = (pills: Element[]) =>
   pills.map((pill) => {
     const label = pill.firstElementChild!;
     const { right } = pill.getBoundingClientRect();
@@ -85,27 +108,37 @@ test.skip(
   'ColorPill has no platform-specific styles'
 );
 
-for (const props of sizeCombinations) {
-  test.describe('ColorPill', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <ColorPillPlaygroundItem appearance={appearance} props={props} />
+for (const [themeName, theme] of THEMES) {
+  for (const [name, props] of stateCases) {
+    test.describe(
+      themeName === 'ColorPillTheme' ? 'ColorPill' : 'ColorPill Small',
+      () => {
+        test(
+          name,
+          async ({ mount, appearance, expectScreenshotClippedToContent }) => {
+            await mount(
+              <ColorPillPlaygroundItem
+                appearance={appearance}
+                props={props}
+                theme={theme}
+              />
+            );
+            await expectScreenshotClippedToContent();
+          }
         );
-        await expectScreenshotClippedToContent();
       }
     );
-  });
+  }
 
-  test.describe('ColorPill Statuses', () => {
+  test.describe('ColorPill Stage Colors', () => {
     test(
-      prettyProps(props),
+      themeName,
       async ({ mount, appearance, expectScreenshotClippedToContent }) => {
         await mount(
-          <ColorPillStatusesPlaygroundItem
+          <ColorPillStageColorsPlaygroundItem
             appearance={appearance}
-            props={props}
+            props={{}}
+            themeName={themeName}
           />
         );
         await expectScreenshotClippedToContent();
@@ -113,58 +146,15 @@ for (const props of sizeCombinations) {
     );
   });
 
-  test.describe('ColorPill Overflow', () => {
+  test.describe('ColorPill Ellipsis', () => {
     test(
-      prettyProps(props),
+      themeName,
       async ({ mount, appearance, expectScreenshotClippedToContent }) => {
         await mount(
-          <ColorPillOverflowPlaygroundItem
+          <ColorPillEllipsisPlaygroundItem
             appearance={appearance}
-            props={props}
-          />
-        );
-        await expectScreenshotClippedToContent();
-      }
-    );
-  });
-}
-
-for (const props of emptyCombinations) {
-  test.describe('ColorPill Empty', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <ColorPillEmptyPlaygroundItem appearance={appearance} props={props} />
-        );
-        await expectScreenshotClippedToContent();
-      }
-    );
-  });
-
-  test.describe('ColorPill Stretched', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <ColorPillStretchedPlaygroundItem
-            appearance={appearance}
-            props={props}
-          />
-        );
-        await expectScreenshotClippedToContent();
-      }
-    );
-  });
-
-  test.describe('ColorPill Custom Theme', () => {
-    test(
-      prettyProps(props),
-      async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-        await mount(
-          <ColorPillCustomThemePlaygroundItem
-            appearance={appearance}
-            props={props}
+            props={{}}
+            theme={theme}
           />
         );
         await expectScreenshotClippedToContent();
@@ -172,115 +162,176 @@ for (const props of emptyCombinations) {
     );
   });
 }
+
+test.describe('ColorPill Stretched', () => {
+  test('ColorPillTheme', async ({
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <ColorPillStretchedPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ColorPillTheme}
+      />
+    );
+    await expectScreenshotClippedToContent();
+  });
+});
 
 test.describe('ColorPill Measurements', () => {
-  for (const size of ['s', 'm'] as const) {
-    test(`size ${size}`, async ({ mount, page, appearance }) => {
+  for (const [themeName, theme] of THEMES) {
+    test(`colors ${themeName}`, async ({ mount, page, appearance }) => {
       await mount(
-        <ColorPillPlaygroundItem appearance={appearance} props={{ size }} />
+        <ColorPillPlaygroundItem
+          appearance={appearance}
+          props={{}}
+          theme={theme}
+        />
       );
 
-      const pill = page.getByTitle('ColorPill');
+      const pill = page.getByTestId(TEST_ID);
+
+      await expect(pill).toHaveCSS('background-color', THEME_BACKGROUND);
+      await expect(pill).toHaveCSS('background-image', NO_OVERLAY);
+      await expect(pill).toHaveCSS('opacity', '1');
+      await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
+    });
+
+    test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {
+      await mount(
+        <ColorPillPlaygroundItem
+          appearance={appearance}
+          props={{}}
+          theme={theme}
+        />
+      );
+
+      const pill = page.getByTestId(TEST_ID);
       const label = pill.locator('span');
+      const height = HEIGHTS[themeName];
+      const lineOffset = (height - LINE_HEIGHT) / 2;
 
       await expect(pill).toHaveCSS('border-top-width', '0px');
       await expect(pill).toHaveCSS('border-top-left-radius', '4px');
-      await expect(pill).toHaveCSS('opacity', '1');
-
-      await expect(label).toHaveCSS('color', TEXT_COLOR);
+      await expect(pill).toHaveCSS('padding-top', '0px');
+      await expect(pill).toHaveCSS('padding-left', `${TEXT_OFFSET}px`);
       await expect(label).toHaveCSS('font-size', '13px');
+      await expect(label).toHaveCSS('line-height', `${LINE_HEIGHT}px`);
+      await expect(label).toHaveCSS('font-weight', '400');
 
-      const geometry = await pill.evaluate(getGeometry);
+      const offsets = await pill.evaluate(measureGeometry);
 
-      expect(geometry.height).toBe(HEIGHTS[size]);
-      expect(geometry.left).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(geometry.right).toBeCloseTo(TEXT_OFFSET, 1);
-      expect(geometry.top).toBeCloseTo(LINE_OFFSET, 1);
-      expect(geometry.bottom).toBeCloseTo(LINE_OFFSET, 1);
+      expect(offsets.height).toBe(height);
+      expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
+      expect(offsets.right).toBeCloseTo(TEXT_OFFSET, 1);
+      expect(offsets.top).toBeCloseTo(lineOffset, 1);
+      expect(offsets.bottom).toBeCloseTo(lineOffset, 1);
     });
-  }
 
-  for (const [props, color] of backgroundCases) {
-    test(`background ${prettyProps(props)}`, async ({
+    test(`parent with a scroll ${themeName}`, async ({
       mount,
       page,
       appearance,
     }) => {
       await mount(
-        <ColorPillPlaygroundItem appearance={appearance} props={props} />
+        <ColorPillPlaygroundItem
+          appearance={appearance}
+          props={{ children: TALL_TEXT }}
+          theme={theme}
+        />
       );
 
-      const pill = page.getByTitle('ColorPill');
+      const heights = await page.getByTestId(TEST_ID).evaluate((pill) => {
+        const parent = pill.parentElement!;
 
-      await expect(pill).toHaveCSS('background-color', color);
-      await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
+        parent.style.cssText = 'display: flex; overflow-x: auto';
+
+        return { client: parent.clientHeight, scroll: parent.scrollHeight };
+      });
+
+      expect(heights.scroll).toBe(heights.client);
     });
   }
+
+  test('status color', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ContractStageTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toHaveCSS('background-color', 'rgb(255, 206, 90)');
+    await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
+  });
+
+  test('text color of the theme', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={RejectedStatusTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+
+    await expect(pill).toHaveCSS('background-color', 'rgb(206, 57, 66)');
+    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  });
 
   test('font of the theme', async ({ mount, page, appearance }) => {
     await mount(
       <ColorPillPlaygroundItem
         appearance={appearance}
         props={{ style: FONT_STYLE }}
+        theme={ColorPillTheme}
       />
     );
 
-    const label = page.getByTitle('ColorPill').locator('span');
+    const label = page.getByTestId(TEST_ID).locator('span');
 
     await expect(label).toHaveCSS('font-family', /^Arial/);
     await expect(label).toHaveCSS('font-weight', '700');
   });
 
-  test('height of the theme', async ({ mount, page, appearance }) => {
+  test('stretched', async ({ mount, page, appearance }) => {
     await mount(
-      <ColorPillPlaygroundItem
+      <ColorPillStretchedPlaygroundItem
         appearance={appearance}
-        props={{ style: HEIGHT_STYLE }}
+        props={{}}
+        theme={ColorPillTheme}
       />
     );
 
-    const geometry = await page.getByTitle('ColorPill').evaluate(getGeometry);
-
-    expect(geometry.height).toBe(20);
-    expect(geometry.top).toBeCloseTo(LINE_OFFSET, 1);
-    expect(geometry.bottom).toBeCloseTo(LINE_OFFSET, 1);
-  });
-
-  test('custom theme', async ({ mount, page, appearance }) => {
-    await mount(
-      <ColorPillCustomThemePlaygroundItem appearance={appearance} props={{}} />
-    );
-
-    const pill = page.getByTitle('ColorPill');
-
-    await expect(pill).toHaveCSS('background-color', 'rgb(206, 57, 66)');
-    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(255, 255, 255)');
-  });
-
-  test('stretched', async ({ mount, page, appearance }) => {
-    await mount(
-      <ColorPillStretchedPlaygroundItem appearance={appearance} props={{}} />
-    );
-
     const { left, right } = await page
-      .getByTitle('ColorPill')
-      .evaluate(getGeometry);
+      .getByTestId(TEST_ID)
+      .evaluate(measureGeometry);
 
     expect(left).toBeGreaterThan(TEXT_OFFSET);
     expect(left).toBeCloseTo(right, 1);
   });
 
-  test('overflow', async ({ mount, page, appearance }) => {
+  test('ellipsis', async ({ mount, page, appearance }) => {
     await mount(
-      <ColorPillOverflowPlaygroundItem appearance={appearance} props={{}} />
+      <ColorPillEllipsisPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ColorPillTheme}
+      />
     );
 
-    const pills = page.locator('[title]');
+    const pills = page.getByTestId(TEST_ID);
 
-    await expect(pills).toHaveCount(2);
+    await expect(pills).toHaveCount(4);
 
-    expect(await pills.evaluateAll(getOverflow)).toEqual(
-      Array(2).fill({ isTrimmed: true, isInside: true })
+    expect(await pills.evaluateAll(measureOverflow)).toEqual(
+      Array(4).fill({ isTrimmed: true, isInside: true })
     );
   });
 });

@@ -2,7 +2,8 @@ export { ColorPill } from './ColorPill';
 
 export {
   type ColorPillThemeType,
-  ColorPillPrimaryTheme,
+  ColorPillTheme,
+  ColorPillSmallTheme,
 } from './ColorPill.themes';
 
 export { type ColorPillProps } from './ColorPill.props';

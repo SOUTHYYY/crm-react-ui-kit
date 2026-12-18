@@ -28,6 +28,7 @@ export default {
   'Modes': 'Modos',
   'Vertical Menu': 'Menu vertical',
   'Tag Colors': 'Cores das etiquetas',
+  'Stage Colors': 'Cores das etapas',
   'Type': 'Tipo',
 
   /* Used in docs */
@@ -180,13 +181,15 @@ export default {
   'Tabs automation content':
     'Gatilhos e bots que movem leads e criam tarefas automaticamente.',
 
-  /* ColorPill */
-  'In progress': 'Em andamento',
-  'Decision making': 'Tomada de decisão',
-  'Qualification': 'Qualificação',
+  /**
+   * ColorPill
+   */
+  'ColorPill': 'ColorPill',
   'Contract discussion': 'Discussão do contrato',
+  'Initial contact': 'Contacto inicial',
   'Closed - won': 'Fechado - ganho',
-  'Closed - lost': 'Fechado - perdido',
+  'Paid': 'Pago',
+  'Draft': 'Rascunho',
 
   /* ScrollArea */
   'Long text': 'Texto longo',
