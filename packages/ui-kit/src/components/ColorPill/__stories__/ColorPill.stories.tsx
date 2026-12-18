@@ -58,7 +58,6 @@ const ClosedWonStageTheme: ColorPillThemeType = {
 };
 
 const themeMap = {
-  ContractStageTheme,
   ColorPillTheme,
   ColorPillSmallTheme,
 };
