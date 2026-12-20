@@ -23,9 +23,9 @@ type ColorPillTestProps = Partial<ColorPillProps>;
 
 const TEST_ID = 'color-pill';
 
-const THEMES: Array<
-  ['ColorPillTheme' | 'ColorPillSmallTheme', ColorPillThemeType]
-> = [
+type ThemeName = 'ColorPillTheme' | 'ColorPillSmallTheme';
+
+const THEMES: Array<[ThemeName, ColorPillThemeType]> = [
   ['ColorPillTheme', ColorPillTheme],
   ['ColorPillSmallTheme', ColorPillSmallTheme],
 ];
@@ -44,7 +44,7 @@ const RejectedStatusTheme: ColorPillThemeType = {
 /**
  * Values of the design; they are the same in both appearances.
  */
-const HEIGHTS: Record<string, number> = {
+const HEIGHTS: Record<ThemeName, number> = {
   ColorPillTheme: 24,
   ColorPillSmallTheme: 18,
 };
