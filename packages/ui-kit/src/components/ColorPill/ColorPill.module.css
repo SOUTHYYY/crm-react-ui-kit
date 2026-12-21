@@ -15,14 +15,21 @@
   line-height: var(--crm-ui-kit-color-pill-line-height);
   color: var(--crm-ui-kit-color-pill-color);
 
-  border: 0;
   border-radius: var(--crm-ui-kit-color-pill-border-radius);
   background-color: var(--crm-ui-kit-color-pill-background-color);
 }
 
 .label {
+  /**
+   * A rule of the page for `span` or `*` is stronger than inheritance.
+   */
   font: inherit;
   color: inherit;
+
+  /**
+   * Cuts tall marks, such as the Thai ones. A padding or `clip` keeps them,
+   * but then a parent with `overflow-x: auto` scrolls vertically too.
+   */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -14,10 +14,16 @@ import {
 
 const BACKGROUND_KEY = '--crm-ui-kit-color-pill-background-color';
 
-const ContractStageTheme: ColorPillThemeType = {
-  ...ColorPillTheme,
-  [BACKGROUND_KEY]: '#FFCE5A',
-};
+const withStageColor = (
+  theme: ColorPillThemeType,
+  color: string
+): ColorPillThemeType => ({ ...theme, [BACKGROUND_KEY]: color });
+
+const ContractStageTheme = withStageColor(ColorPillTheme, '#FFCE5A');
+
+const SmallContractStageTheme = withStageColor(ColorPillSmallTheme, '#FFCE5A');
+
+const ClosedWonStageTheme = withStageColor(ColorPillTheme, '#87F2C0');
 
 /**
  * Stages of the examples in the design; the first one has the theme color.
@@ -39,23 +45,13 @@ const createStageThemes = (
 ): Array<[string, ColorPillThemeType]> =>
   STAGE_COLORS.map(([name, color]) => [
     name,
-    color ? { ...theme, [BACKGROUND_KEY]: color } : theme,
+    color ? withStageColor(theme, color) : theme,
   ]);
 
 const STAGE_THEMES = [
   createStageThemes(ColorPillTheme),
   createStageThemes(ColorPillSmallTheme),
 ];
-
-const SmallContractStageTheme: ColorPillThemeType = {
-  ...ColorPillSmallTheme,
-  [BACKGROUND_KEY]: '#FFCE5A',
-};
-
-const ClosedWonStageTheme: ColorPillThemeType = {
-  ...ColorPillTheme,
-  [BACKGROUND_KEY]: '#87F2C0',
-};
 
 const themeMap = {
   ColorPillTheme,

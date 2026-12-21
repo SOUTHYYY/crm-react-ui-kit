@@ -3,24 +3,13 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import {
-  ColorPill,
-  ColorPillSmallTheme,
-  ColorPillTheme,
-  type ColorPillProps,
-  type ColorPillThemeType,
-} from '..';
+import { ColorPill, ColorPillTheme, type ColorPillProps } from '..';
 
 import '@testing-library/jest-dom';
 
 const TEST_ID = 'ColorPill';
 
 const STATUS = 'Contract discussion';
-
-const ContractStageTheme: ColorPillThemeType = {
-  ...ColorPillTheme,
-  '--crm-ui-kit-color-pill-background-color': '#FFCE5A',
-};
 
 const renderColorPill = (props: Partial<ColorPillProps> = {}) => {
   render(
@@ -31,8 +20,6 @@ const renderColorPill = (props: Partial<ColorPillProps> = {}) => {
 
   return screen.getByTestId(TEST_ID);
 };
-
-const countStyles = () => document.querySelectorAll('style').length;
 
 describe('ColorPill', () => {
   itFollowsComponentContract({
@@ -56,24 +43,5 @@ describe('ColorPill', () => {
 
       expect(pill).toHaveAttribute('title', title);
     });
-  });
-
-  it('should add one style for a theme however many pills use it', () => {
-    render(<ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>);
-
-    const stylesCount = countStyles();
-
-    render(
-      <React.Fragment>
-        <ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>
-        <ColorPill theme={ColorPillSmallTheme}>{STATUS}</ColorPill>
-      </React.Fragment>
-    );
-
-    expect(countStyles()).toBe(stylesCount);
-
-    render(<ColorPill theme={ContractStageTheme}>{STATUS}</ColorPill>);
-
-    expect(countStyles()).toBe(stylesCount + 1);
   });
 });

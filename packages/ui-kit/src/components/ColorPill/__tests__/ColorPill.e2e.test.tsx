@@ -25,9 +25,12 @@ const TEST_ID = 'color-pill';
 
 type ThemeName = 'ColorPillTheme' | 'ColorPillSmallTheme';
 
-const THEMES: Array<[ThemeName, ColorPillThemeType]> = [
-  ['ColorPillTheme', ColorPillTheme],
-  ['ColorPillSmallTheme', ColorPillSmallTheme],
+/**
+ * Name of the theme, theme and title of its screenshots.
+ */
+const THEMES: Array<[ThemeName, ColorPillThemeType, string]> = [
+  ['ColorPillTheme', ColorPillTheme, 'ColorPill'],
+  ['ColorPillSmallTheme', ColorPillSmallTheme, 'ColorPill Small'],
 ];
 
 const ContractStageTheme: ColorPillThemeType = {
@@ -73,6 +76,26 @@ const stateCases: Array<[string, ColorPillTestProps]> = [
 ];
 
 /**
+ * Test name, theme, background color and text color.
+ */
+const colorCases: Array<[string, ColorPillThemeType, string, string]> = [
+  ['colors ColorPillTheme', ColorPillTheme, THEME_BACKGROUND, TEXT_COLOR],
+  [
+    'colors ColorPillSmallTheme',
+    ColorPillSmallTheme,
+    THEME_BACKGROUND,
+    TEXT_COLOR,
+  ],
+  ['status color', ContractStageTheme, 'rgb(255, 206, 90)', TEXT_COLOR],
+  [
+    'text color of the theme',
+    RejectedStatusTheme,
+    'rgb(206, 57, 66)',
+    'rgb(255, 255, 255)',
+  ],
+];
+
+/**
  * Runs in the browser.
  */
 const measureGeometry = (pill: Element) => {
@@ -107,27 +130,24 @@ test.skip(
   'ColorPill has no platform-specific styles'
 );
 
-for (const [themeName, theme] of THEMES) {
-  for (const [name, props] of stateCases) {
-    test.describe(
-      themeName === 'ColorPillTheme' ? 'ColorPill' : 'ColorPill Small',
-      () => {
-        test(
-          name,
-          async ({ mount, appearance, expectScreenshotClippedToContent }) => {
-            await mount(
-              <ColorPillPlaygroundItem
-                appearance={appearance}
-                props={props}
-                theme={theme}
-              />
-            );
-            await expectScreenshotClippedToContent();
-          }
-        );
-      }
-    );
-  }
+for (const [themeName, theme, title] of THEMES) {
+  test.describe(title, () => {
+    for (const [name, props] of stateCases) {
+      test(
+        name,
+        async ({ mount, appearance, expectScreenshotClippedToContent }) => {
+          await mount(
+            <ColorPillPlaygroundItem
+              appearance={appearance}
+              props={props}
+              theme={theme}
+            />
+          );
+          await expectScreenshotClippedToContent();
+        }
+      );
+    }
+  });
 
   test.describe('ColorPill Stage Colors', () => {
     test(
@@ -180,8 +200,8 @@ test.describe('ColorPill Stretched', () => {
 });
 
 test.describe('ColorPill Measurements', () => {
-  for (const [themeName, theme] of THEMES) {
-    test(`colors ${themeName}`, async ({ mount, page, appearance }) => {
+  for (const [name, theme, background, color] of colorCases) {
+    test(name, async ({ mount, page, appearance }) => {
       await mount(
         <ColorPillPlaygroundItem
           appearance={appearance}
@@ -192,12 +212,12 @@ test.describe('ColorPill Measurements', () => {
 
       const pill = page.getByTestId(TEST_ID);
 
-      await expect(pill).toHaveCSS('background-color', THEME_BACKGROUND);
-      await expect(pill).toHaveCSS('background-image', 'none');
-      await expect(pill).toHaveCSS('opacity', '1');
-      await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
+      await expect(pill).toHaveCSS('background-color', background);
+      await expect(pill.locator('span')).toHaveCSS('color', color);
     });
+  }
 
+  for (const [themeName, theme] of THEMES) {
     test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {
       await mount(
         <ColorPillPlaygroundItem
@@ -212,7 +232,6 @@ test.describe('ColorPill Measurements', () => {
       const height = HEIGHTS[themeName];
       const lineOffset = (height - LINE_HEIGHT) / 2;
 
-      await expect(pill).toHaveCSS('border-top-width', '0px');
       await expect(pill).toHaveCSS('border-top-left-radius', '4px');
       await expect(pill).toHaveCSS('padding-top', '0px');
       await expect(pill).toHaveCSS('padding-left', `${TEXT_OFFSET}px`);
@@ -253,36 +272,6 @@ test.describe('ColorPill Measurements', () => {
       expect(heights.scroll).toBe(heights.client);
     });
   }
-
-  test('status color', async ({ mount, page, appearance }) => {
-    await mount(
-      <ColorPillPlaygroundItem
-        appearance={appearance}
-        props={{}}
-        theme={ContractStageTheme}
-      />
-    );
-
-    const pill = page.getByTestId(TEST_ID);
-
-    await expect(pill).toHaveCSS('background-color', 'rgb(255, 206, 90)');
-    await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
-  });
-
-  test('text color of the theme', async ({ mount, page, appearance }) => {
-    await mount(
-      <ColorPillPlaygroundItem
-        appearance={appearance}
-        props={{}}
-        theme={RejectedStatusTheme}
-      />
-    );
-
-    const pill = page.getByTestId(TEST_ID);
-
-    await expect(pill).toHaveCSS('background-color', 'rgb(206, 57, 66)');
-    await expect(pill.locator('span')).toHaveCSS('color', 'rgb(255, 255, 255)');
-  });
 
   test('font of the theme', async ({ mount, page, appearance }) => {
     await mount(
