@@ -1,7 +1,6 @@
 import { RefObject } from 'react';
 
 import { ContextMenuModeType } from '../../../../ContextMenu.types';
-import { PointerDownOutsideEvent } from '../../../SubContent/SubContent.types';
 
 export interface UseContextMenuSubOptions {
   /**
@@ -72,10 +71,6 @@ export interface UseContextMenuSubResult {
    * Handles the open change event.
    */
   handleOpenChange: (value: boolean) => void;
-  /**
-   * Handles the pointer down outside event.
-   */
-  handlePointerDownOutside: (e: PointerDownOutsideEvent) => void;
   /**
    * The callback function to be called when the submenu is opened by keyboard.
    */

@@ -67,36 +67,18 @@ function useMenuLayer(
 
 <ReactMarkdown>
   {i18n.t(
-    'ContextMenu currently uses Radix DropdownMenu. To integrate it, preserve its portal, side placement, hover behavior, arrow keys and item selection. The following changes belong in the menu adapter.'
+    'ContextMenu registers each open Content, SubContent and experimental SubRoot.Content with its own trigger. Radix supplies positioning, roving focus and item selection. The registry assigns Escape and outside clicks to the top opening across compatible builds.'
   )}
 </ReactMarkdown>
 
 <ReactMarkdown>
   {i18n.t(
-    '1. Register each open level. Pair the root trigger with Content, each submenu item with SubContent, and each independent SubRoot trigger with its content. Tie registration to the logical open state so content kept mounted after close for an exit animation releases its registration.'
+    'The menu forwards its native Escape and Radix pointer-down-outside callbacks. A consumer can cancel dismissal. Menu triggers respect a click that already belongs to a higher layer. Focus in a registered child portal stays within the menu interaction, including when a child control handles a navigation key.'
   )}
 </ReactMarkdown>
 
 <ReactMarkdown>
   {i18n.t(
-    '2. Coordinate dismissal with Radix. Content currently closes on pointer-down outside, and submenu Escape handlers close a level directly. The registry chooses the outside-click recipient at click and handles unconsumed Escape on document bubble. Calling preventDefault on the native Escape to suppress Radix also suppresses the registry. The adapter needs a single decision per native gesture across builds, including when the top owner vetoes. Preserve the existing event callbacks and their cancellation semantics. The current registry callback only receives a reason, so it cannot reconstruct a Radix event.'
-  )}
-</ReactMarkdown>
-
-<ReactMarkdown>
-  {i18n.t(
-    '3. Coordinate trigger timing. The click-mode root trigger toggles on pointer-up. Move that toggle to click or explicitly coordinate the earlier gesture with the registry. A lower trigger must check defaultPrevented before toggling on click. A button inside the top portal must still receive its click.'
-  )}
-</ReactMarkdown>
-
-<ReactMarkdown>
-  {i18n.t(
-    '4. Include registered descendants in focus checks. Follow parentId in the registry snapshot when focus moves into a child portal. An accepted Escape should return focus to the opener for that level. An outside click should leave focus on the clicked control. Moving focus during that same gesture must not dismiss an additional level.'
-  )}
-</ReactMarkdown>
-
-<ReactMarkdown>
-  {i18n.t(
-    'To accept the adapter, open a child panel from a menu in another build of the kit. Activate a child button, press Escape, and repeat with an outside click and with a child that declines dismissal. Check that the action reaches the button, each dismissal targets one opening, and the parent preserves focus and keyboard navigation. This integration is pending.'
+    'A command such as Delete can still close the menu and open a separate confirmation dialog. A submenu or picker used inside an open menu registers its own surface. For integration acceptance, activate a child button, press Escape, then repeat with an outside click and with an owner that declines dismissal. Check each menu level in both click and hover modes.'
   )}
 </ReactMarkdown>

@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { SubTrigger as RadixDropdownMenuSubTrigger } from '@radix-ui/react-dropdown-menu';
 import cx from 'classnames';
 
-import { mergeRefs } from '@ui-kit/lib/utils';
+import { useMenuTriggerRef } from '@ui-kit/components/ContextMenu/hooks/useMenuLayer/useMenuLayer';
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { useContextMenuSubContext } from '../Sub/Sub.context';
@@ -44,6 +44,7 @@ export const SubTrigger = forwardRef<El, SubTriggerProps>((props, ref) => {
     isControlled,
     triggerId,
     triggerRef,
+    contentRef,
     setIsOpen,
     onContentEnter,
     onContentLeave,
@@ -101,6 +102,12 @@ export const SubTrigger = forwardRef<El, SubTriggerProps>((props, ref) => {
    * behavior. We manage submenu open state manually.
    */
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented) {
+      onClick?.(e);
+
+      return;
+    }
+
     e.preventDefault();
 
     if (mode === ContextMenuMode.CLICK || isControlled) {
@@ -119,9 +126,11 @@ export const SubTrigger = forwardRef<El, SubTriggerProps>((props, ref) => {
     onMouseMove?.(e);
   };
 
+  const buttonRef = useMenuTriggerRef(triggerRef, contentRef, ref);
+
   return (
     <RadixDropdownMenuSubTrigger
-      ref={mergeRefs(ref, triggerRef)}
+      ref={buttonRef}
       className={cx(s.sub_trigger, className)}
       disabled={isDisabled}
       data-highlighted={

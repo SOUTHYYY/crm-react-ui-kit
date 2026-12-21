@@ -12,6 +12,8 @@ import '@testing-library/jest-dom';
 import ContextMenuCheckIcon from '@storybook-utils/icons/check.svg';
 import ContextMenuTriggerIcon from '@storybook-utils/icons/trigger.svg';
 
+import { Popup } from '@ui-kit/components/Popup';
+import { getPageLayers } from '@ui-kit/lib/layers/pageLayers';
 import { Text, TextInheritColorTheme } from '@ui-kit/components/Text';
 
 import { ContextMenuMode } from '../ContextMenu.enums';
@@ -2367,5 +2369,151 @@ describe('ContextMenu', () => {
         getThemeClassName(screen.getByTestId(DATA_SUB_ROOT_CONTENT_TEST_ID))
       ).toBe(themeClassName);
     });
+  });
+});
+
+describe('shared page layers', () => {
+  it.each([
+    [DATA_SUB_TRIGGER_TEST_ID, DATA_SUB_CONTENT_TEST_ID],
+    [DATA_SUB_ROOT_TRIGGER_TEST_ID, DATA_SUB_ROOT_CONTENT_TEST_ID],
+  ])(
+    'registers and dismisses the level opened by %s',
+    async (triggerId, contentId) => {
+      const user = userEvent.setup();
+
+      await renderContextMenu({
+        subProps: { mode: 'click' },
+        subRootProps: { mode: 'click' },
+      });
+      await user.click(screen.getByTestId(DATA_TRIGGER_TEST_ID));
+      await user.click(screen.getByTestId(triggerId));
+
+      const root = screen.getByTestId(DATA_CONTENT_TEST_ID);
+      const content = screen.getByTestId(contentId);
+      const layers = getPageLayers(content.ownerDocument);
+      const parent = layers.snapshot().find((entry) => entry.surface === root);
+
+      expect(parent).toBeDefined();
+      expect(layers.snapshot()).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ surface: content, parentId: parent?.id }),
+        ])
+      );
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByTestId(contentId)).toBeNull());
+      expect(root).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(root).not.toBeInTheDocument());
+    }
+  );
+
+  it('shares the dismissal recipient with an independently loaded registry', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+
+    await renderContextMenu({ rootProps: { isOpen: true, onOpen } });
+    const root = screen.getByTestId(DATA_CONTENT_TEST_ID);
+    const opener = screen.getAllByTestId(DATA_ITEM_TEST_ID)[0];
+    const surface = document.createElement('div');
+
+    document.body.append(surface);
+    const requestClose = jest.fn();
+    const ownRegistry = getPageLayers(root.ownerDocument);
+    let unregister: (() => void) | undefined;
+
+    try {
+      jest.isolateModules(() => {
+        const foreign = jest
+          .requireActual<
+            typeof import('@ui-kit/lib/layers/pageLayers')
+          >('@ui-kit/lib/layers/pageLayers')
+          .getPageLayers(root.ownerDocument);
+
+        expect(foreign).toBe(ownRegistry);
+        unregister = foreign.register({
+          trigger: opener,
+          surface,
+          requestClose,
+        });
+      });
+      await user.keyboard('{Escape}');
+      await user.click(document.body);
+      expect(requestClose.mock.calls).toEqual([['escape'], ['outside']]);
+      expect(onOpen).not.toHaveBeenCalledWith(false);
+      unregister?.();
+      await user.keyboard('{Escape}');
+      expect(onOpen).toHaveBeenCalledWith(false);
+    } finally {
+      unregister?.();
+      surface.remove();
+    }
+  });
+
+  it('delivers portal clicks and keeps a vetoed child above its owning menu item', async () => {
+    const user = userEvent.setup();
+    const onItemSelect = jest.fn();
+    const onActionClick = jest.fn();
+    const onRequestClose = jest.fn();
+    const onMenuEscape = jest.fn();
+
+    const Controls = () => {
+      const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+      const [open, setOpen] = useState(false);
+
+      return (
+        <ContextMenu.Item
+          shouldCloseCurrentMenuOnSelect={false}
+          onSelect={onItemSelect}
+        >
+          <button ref={setAnchor} onClick={() => setOpen(true)}>
+            Calendar
+          </button>
+          <Popup anchor={anchor} isOpen={open} onRequestClose={onRequestClose}>
+            <button
+              onClick={onActionClick}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                }
+              }}
+            >
+              Next month
+            </button>
+          </Popup>
+        </ContextMenu.Item>
+      );
+    };
+
+    render(
+      <>
+        <ContextMenu.Root mode="click">
+          <ContextMenu.Trigger>Actions</ContextMenu.Trigger>
+          <ContextMenu.Portal>
+            <ContextMenu.Content
+              disableAutoPositioning
+              onEscapeKeyDown={onMenuEscape}
+            >
+              <Controls />
+            </ContextMenu.Content>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+        <button>Outside</button>
+      </>
+    );
+    await user.click(screen.getByText('Actions'));
+    await user.click(screen.getByText('Calendar'));
+    onItemSelect.mockClear();
+    const nextMonth = screen.getByText('Next month');
+
+    await user.click(nextMonth);
+    expect(onActionClick).toHaveBeenCalledTimes(1);
+    expect(onItemSelect).not.toHaveBeenCalled();
+    await user.keyboard('{ArrowDown}{Escape}');
+    expect(nextMonth).toHaveFocus();
+    await user.click(screen.getByText('Outside'));
+    expect(onRequestClose.mock.calls).toEqual([['escape'], ['outside']]);
+    expect(onMenuEscape).not.toHaveBeenCalled();
+    expect(screen.getByText('Calendar')).toBeInTheDocument();
   });
 });

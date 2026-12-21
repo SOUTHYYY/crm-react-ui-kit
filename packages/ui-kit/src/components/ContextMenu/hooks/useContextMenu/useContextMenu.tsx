@@ -2,9 +2,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { useIsTouchDevice, useIsAiming } from '@kommo-crm/react-hooks';
 
+import { getChildPageLayers } from '@ui-kit/lib/layers/pageLayers';
+import { hasNestedPanel } from '@ui-kit/components/ContextMenu/hooks/useMenuLayer/useMenuLayer';
+
 import { useFocusChange, FocusChangeEvent } from '@ui-kit/hooks';
 
 import { noop } from '@ui-kit/utils';
+
+import { getMenuPointer } from '../useMenuLayer/menuPointer';
 
 import { ContextMenuMode } from '../../ContextMenu.enums';
 
@@ -201,6 +206,21 @@ export const useContextMenu = (
     setIsRootContentBlocked(false);
   };
 
+  const scheduleHoverClose = () => {
+    if (hasNestedPanel(triggerRef.current)) {
+      return;
+    }
+
+    setIsAnimatedOpen(false);
+    closeTimerRef.current = setTimeout(() => {
+      if (hasNestedPanel(triggerRef.current)) {
+        setIsAnimatedOpen(true);
+      } else {
+        handleClose();
+      }
+    }, animationDuration);
+  };
+
   const handleAimingChange = (aiming: boolean) => {
     onAiming?.(aiming);
     contextMenuBus.emitAimingChange(aiming);
@@ -217,11 +237,7 @@ export const useContextMenu = (
       !isChildAimingRef.current
     ) {
       pendingCloseRef.current = false;
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     }
   };
 
@@ -251,11 +267,7 @@ export const useContextMenu = (
       !isAiming()
     ) {
       pendingCloseRef.current = false;
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     }
   };
 
@@ -273,6 +285,7 @@ export const useContextMenu = (
 
     if (mode === ContextMenuMode.HOVER) {
       if (
+        hasNestedPanel(triggerRef.current) ||
         (isChildOpen && childMode === ContextMenuMode.CLICK) ||
         itemWithFocusedInput !== null
       ) {
@@ -283,10 +296,7 @@ export const useContextMenu = (
        * If cursor is inside content, close immediately
        */
       if (isInsideContent) {
-        setIsAnimatedOpen(false);
-        closeTimerRef.current = setTimeout(() => {
-          handleClose();
-        }, animationDuration);
+        scheduleHoverClose();
 
         return;
       }
@@ -303,11 +313,7 @@ export const useContextMenu = (
        */
       if (!isAiming() && !isChildAimingRef.current) {
         pendingCloseRef.current = false;
-        setIsAnimatedOpen(false);
-
-        closeTimerRef.current = setTimeout(() => {
-          handleClose();
-        }, animationDuration);
+        scheduleHoverClose();
       }
     } else {
       handleClose();
@@ -387,6 +393,7 @@ export const useContextMenu = (
 
       if (!getIsControlled() || isOpenForcefullyRef.current) {
         contextMenuBus.emit({
+          trigger: triggerRef.current,
           id,
           isAiming,
         });
@@ -457,6 +464,7 @@ export const useContextMenu = (
 
         if (!getIsControlled() || isOpenForcefullyRef.current) {
           contextMenuBus.emit({
+            trigger: triggerRef.current,
             id,
             isAiming,
           });
@@ -493,11 +501,7 @@ export const useContextMenu = (
      */
     if (pendingCloseRef.current && !isAiming() && !isChildAimingRef.current) {
       pendingCloseRef.current = false;
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     }
   };
 
@@ -522,14 +526,39 @@ export const useContextMenu = (
    * on the newly opened menu.
    */
   useEffect(() => {
-    const unsubscribe = contextMenuBus.subscribe(({ id: openedId }) => {
-      if (openedId !== id) {
-        closeMenuImmediately({
-          preventFocusRestore: true,
-          skipAnimationFlag: true,
-        });
+    const unsubscribe = contextMenuBus.subscribe(
+      ({ id: openedId, trigger }) => {
+        const surface = contentRef.current;
+
+        /**
+         * The capture listener already assigned this click to one opening.
+         */
+        if (
+          trigger &&
+          surface &&
+          getMenuPointer(surface.ownerDocument).isClick()
+        ) {
+          return;
+        }
+
+        if (
+          trigger &&
+          (surface?.contains(trigger) ||
+            getChildPageLayers(surface).some((layer) =>
+              layer.surface.contains(trigger)
+            ))
+        ) {
+          return;
+        }
+
+        if (openedId !== id) {
+          closeMenuImmediately({
+            preventFocusRestore: true,
+            skipAnimationFlag: true,
+          });
+        }
       }
-    });
+    );
 
     return unsubscribe;
   }, [id]);
@@ -584,32 +613,6 @@ export const useContextMenu = (
   }, [isAnimatedOpen]);
 
   /**
-   * Collects all menu elements dynamically when needed.
-   * This ensures we always have the latest menu elements including newly opened submenus.
-   */
-  const getMenuElements = (): HTMLElement[] => {
-    const elements: HTMLElement[] = [];
-
-    /**
-     * Add root menu content
-     */
-    if (contentRef.current) {
-      elements.push(contentRef.current);
-    }
-
-    /**
-     * Add all submenu containers
-     */
-    const submenuContainers = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-menu-level]')
-    );
-
-    elements.push(...submenuContainers);
-
-    return elements;
-  };
-
-  /**
    * Tracks focus changes and closes menu when focus moves outside.
    */
   useFocusChange({
@@ -618,58 +621,44 @@ export const useContextMenu = (
     onFocusOutside: (event) => {
       const focusedElement = event.target;
 
-      if (!isOpen || focusedElement === document.body) {
+      const surface = contentRef.current;
+
+      if (
+        !isOpen ||
+        !surface ||
+        focusedElement === surface.ownerDocument.body
+      ) {
         return;
       }
 
-      /**
-       * Get current menu elements dynamically to include newly opened submenus
-       */
-      const currentMenuElements = getMenuElements();
+      const pointerDriven = getMenuPointer(surface.ownerDocument).isActive();
 
       /**
-       * Check if focus is actually outside all menu elements
+       * Portal autofocus can precede the child layer's layout effect in the same commit.
        */
-      const isInsideAnyMenu = currentMenuElements.some((menuElement) => {
-        if (!focusedElement) {
-          return false;
-        }
-
-        return (
-          menuElement === focusedElement || menuElement.contains(focusedElement)
-        );
-      });
-
-      /**
-       * Only close if focus is truly outside all menus
-       */
-      if (!isInsideAnyMenu) {
-        /**
-         * Create event object for onFocusOutside callback.
-         * Allows preventing menu closure via preventDefault().
-         */
-        let isPrevented = false;
-        const focusEvent = {
-          target: focusedElement,
-          preventDefault: () => {
-            isPrevented = true;
-          },
-          get defaultPrevented() {
-            return isPrevented;
-          },
-        };
-
-        onFocusOutsideCallbackRef.current?.(focusEvent);
-
-        if (isPrevented) {
+      queueMicrotask(() => {
+        if (
+          !surface.isConnected ||
+          surface.ownerDocument.activeElement !== focusedElement
+        ) {
           return;
         }
 
-        /**
-         * Prevent focus restoration when closing due to focus loss
-         */
-        closeMenuImmediately({ preventFocusRestore: true });
-      }
+        if (
+          surface.contains(focusedElement) ||
+          getChildPageLayers(surface).some((child) =>
+            child.surface.contains(focusedElement)
+          )
+        ) {
+          return;
+        }
+
+        onFocusOutsideCallbackRef.current?.(event);
+
+        if (!event.defaultPrevented && !pointerDriven) {
+          closeMenuImmediately({ preventFocusRestore: true });
+        }
+      });
     },
   });
 

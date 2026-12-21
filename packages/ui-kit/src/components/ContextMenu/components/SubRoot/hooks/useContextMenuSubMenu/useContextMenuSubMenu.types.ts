@@ -75,7 +75,7 @@ export interface UseContextMenuSubMenuResult {
    * Immediately closes the context menu without waiting
    * for any hover or animation delays.
    */
-  closeMenuImmediately: () => void;
+  closeMenuImmediately: (preventFocusRestore?: boolean) => void;
   /**
    * The callback function to be called when the context menu content is entered.
    */

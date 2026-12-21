@@ -12,7 +12,8 @@
     "test:e2e": "turbo run test:e2e --",
     "storybook": "turbo run storybook",
     "build-storybook": "turbo run build-storybook",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "patch-package --error-on-fail"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -36,6 +37,7 @@
     "globals": "15.9.0",
     "husky": "9.1.7",
     "jest-fail-on-console": "3.3.4",
+    "patch-package": "8.0.1",
     "prettier": "3.4.2",
     "stylelint": "16.26.1",
     "turbo": "2.9.16",

@@ -3,7 +3,6 @@ import { Sub as RadixDropdownMenuSub } from '@radix-ui/react-dropdown-menu';
 
 import { ContextMenuModeType } from '../../ContextMenu.types';
 import { ContextMenuThemeType } from '../../ContextMenu.themes';
-import { PointerDownOutsideEvent } from '../SubContent/SubContent.types';
 
 export type SubProps = Omit<
   ComponentPropsWithoutRef<typeof RadixDropdownMenuSub>,
@@ -80,7 +79,9 @@ export type SubProps = Omit<
    * When omitted, the submenu inherits the theme of the menu level it is
    * rendered in.
    */
-  // @uikit-v2 Issue: #109
+  /**
+   * @uikit-v2 Issue: #109
+   */
   theme?: ContextMenuThemeType;
 };
 
@@ -168,8 +169,4 @@ export interface ContextMenuSubContextProps {
    * Returns whether the cursor is currently moving toward the submenu.
    */
   isAiming: () => boolean;
-  /**
-   * The callback function to be called when the pointer down outside event occurs.
-   */
-  onPointerDownOutside: (e: PointerDownOutsideEvent) => void;
 }

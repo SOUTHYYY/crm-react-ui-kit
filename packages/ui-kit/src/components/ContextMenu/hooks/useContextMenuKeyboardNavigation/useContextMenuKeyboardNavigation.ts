@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
 
+import {
+  getChildPageLayers,
+  getPageLayers,
+} from '@ui-kit/lib/layers/pageLayers';
+
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
 import { focusFirstFocusableItem } from '../../utils';
@@ -18,49 +23,9 @@ const focusDeepestMenuNecessaryItem = (
   rootContentElement: HTMLElement,
   key: string
 ): void => {
-  /**
-   * Find all menu containers with data-menu-level attribute
-   */
-  const menuContainers = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-menu-level]')
-  );
-
-  let targetMenuContent: HTMLElement | null = null;
-
-  if (menuContainers.length === 0) {
-    /**
-     * No submenus, use root menu
-     */
-    targetMenuContent = rootContentElement;
-  } else {
-    /**
-     * Find the menu with maximum level
-     */
-    let maxLevel = -1;
-    let deepestMenuContainer: HTMLElement | null = null;
-
-    for (const container of menuContainers) {
-      const level = Number(container.getAttribute('data-menu-level')) || 0;
-
-      if (level > maxLevel) {
-        maxLevel = level;
-        deepestMenuContainer = container;
-      }
-    }
-
-    if (deepestMenuContainer) {
-      targetMenuContent = deepestMenuContainer;
-    } else {
-      /**
-       * Fallback to root menu
-       */
-      targetMenuContent = rootContentElement;
-    }
-  }
-
-  if (!targetMenuContent) {
-    return;
-  }
+  const children = getChildPageLayers(rootContentElement);
+  const targetMenuContent =
+    children[children.length - 1]?.surface ?? rootContentElement;
 
   /**
    * Check if there's a highlighted item in the target menu
@@ -122,20 +87,10 @@ const isFocusInsideMenu = (
    * Check if active element is inside any child menu (submenu)
    * Find all menu containers (including submenus)
    */
-  const allMenuContainers = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-menu-level]')
+  return getChildPageLayers(contentElement).some(
+    ({ surface }) =>
+      surface !== activeElement && surface.contains(activeElement)
   );
-
-  /**
-   * Check if active element is inside any menu container
-   */
-  for (const container of allMenuContainers) {
-    if (container !== activeElement && container.contains(activeElement)) {
-      return true;
-    }
-  }
-
-  return false;
 };
 
 /**
@@ -188,7 +143,23 @@ export const useContextMenuKeyboardNavigation = (
       /**
        * Check if menu or its child elements are focused
        */
-      const activeElement = document.activeElement;
+      const layers = getPageLayers(contentElement.ownerDocument).snapshot();
+      const top = layers[layers.length - 1];
+
+      if (
+        top &&
+        top.surface !== contentElement &&
+        !getChildPageLayers(contentElement).some(
+          (child) =>
+            child.id === top.id &&
+            child.surface.hasAttribute('data-menu-level') &&
+            child.surface.dataset.menuLevel !== '1'
+        )
+      ) {
+        return;
+      }
+
+      const activeElement = contentElement.ownerDocument.activeElement;
 
       if (!isFocusInsideMenu(contentElement, activeElement)) {
         e.preventDefault();
@@ -197,10 +168,12 @@ export const useContextMenuKeyboardNavigation = (
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown, true);
+    const doc = navigationContentRef.current?.ownerDocument ?? document;
+
+    doc.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown, true);
+      doc.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [isOpen, isAnimatedOpen, navigationContentRef]);
 

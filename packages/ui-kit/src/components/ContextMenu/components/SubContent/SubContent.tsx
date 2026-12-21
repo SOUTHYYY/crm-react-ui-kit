@@ -1,9 +1,11 @@
-import React, { forwardRef, useRef, useState } from 'react';
+import React, { forwardRef, useMemo, useRef, useState } from 'react';
 import { SubContent as RadixDropdownMenuSubContent } from '@radix-ui/react-dropdown-menu';
 import { useSpring, animated, easings } from '@react-spring/web';
 import cx from 'classnames';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
+
+import { useMenuLayer } from '../../hooks/useMenuLayer/useMenuLayer';
 
 import { LevelProvider, useLevelContext } from '../../providers/LevelProvider';
 
@@ -20,7 +22,7 @@ import { ContextMenuMode } from '../../ContextMenu.enums';
 
 import type { SubContentProps } from './SubContent.props';
 
-import { FocusOutsideEvent, PointerDownOutsideEvent } from './SubContent.types';
+import { FocusOutsideEvent } from './SubContent.types';
 
 import s from './SubContent.module.css';
 
@@ -76,7 +78,6 @@ export const SubContent = forwardRef<El, SubContentProps>((props, ref) => {
     itemWithFocusedInput,
     setItemWithFocusedInput,
     isAiming,
-    onPointerDownOutside: onSubPointerDownOutside,
   } = useContextMenuSubContext(DISPLAY_NAME);
 
   const { animationDuration } = useContextMenuContext(DISPLAY_NAME);
@@ -94,6 +95,19 @@ export const SubContent = forwardRef<El, SubContentProps>((props, ref) => {
     disableRepositioning,
     isSubContent: true,
   });
+
+  const { setSurface, handlePointerDownOutside } = useMenuLayer({
+    isOpen,
+    triggerRef,
+    close: closeMenuImmediately,
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    restoreFocus: (trigger) => trigger.focus(),
+  });
+  const panelRef = useMemo(
+    () => mergeRefs<HTMLDivElement>(contentRef, ref, setSurface),
+    [contentRef, ref, setSurface]
+  );
 
   const springStyles = useSpring({
     opacity: (isContentPositioned && isAnimatedOpen) || isControlled ? 1 : 0,
@@ -119,27 +133,6 @@ export const SubContent = forwardRef<El, SubContentProps>((props, ref) => {
     onContentLeave?.(e);
 
     onMouseLeave?.(e);
-  };
-
-  const handleEscapeKeyDown = (e: KeyboardEvent) => {
-    /**
-     * Otherwise, it will also close Root.
-     */
-    e.preventDefault();
-
-    triggerRef.current?.focus();
-
-    closeMenuImmediately();
-
-    onEscapeKeyDown?.(e);
-  };
-
-  const handlePointerDownOutside = (e: PointerDownOutsideEvent) => {
-    e.preventDefault();
-
-    onSubPointerDownOutside?.(e);
-
-    onPointerDownOutside?.(e);
   };
 
   /**
@@ -188,16 +181,16 @@ export const SubContent = forwardRef<El, SubContentProps>((props, ref) => {
           onMouseLeave={handleMouseLeave}
         >
           <RadixDropdownMenuSubContent
-            ref={mergeRefs(contentRef, ref)}
+            ref={panelRef}
             className={cx(s.sub_content, themeClassName, className)}
             sideOffset={sideOffset}
             collisionPadding={collisionPadding}
             alignOffset={offset}
-            onEscapeKeyDown={handleEscapeKeyDown}
             onPointerDownOutside={handlePointerDownOutside}
             onFocusOutside={handleFocusOutside}
             data-menu-level={level + 1}
             {...rest}
+            data-crm-menu-layer=""
           >
             {children}
           </RadixDropdownMenuSubContent>

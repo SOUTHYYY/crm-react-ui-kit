@@ -2,7 +2,7 @@ import React, { forwardRef, useState } from 'react';
 import { Trigger as RadixDropdownMenuTrigger } from '@radix-ui/react-dropdown-menu';
 import cx from 'classnames';
 
-import { mergeRefs } from '@ui-kit/lib/utils';
+import { useMenuTriggerRef } from '@ui-kit/components/ContextMenu/hooks/useMenuLayer/useMenuLayer';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
 
@@ -26,6 +26,7 @@ export const Trigger = forwardRef<El, TriggerProps>((props, ref) => {
     onMouseEnter,
     onMouseLeave,
     onMouseMove,
+    onClick,
     onPointerDown,
     onPointerUp,
 
@@ -68,7 +69,9 @@ export const Trigger = forwardRef<El, TriggerProps>((props, ref) => {
    */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (mode === ContextMenuMode.HOVER) {
-      e.stopPropagation();
+      if (e.key !== KeyboardKey.ESCAPE) {
+        e.stopPropagation();
+      }
 
       if (
         [KeyboardKey.ENTER, KeyboardKey.SPACE, KeyboardKey.ARROW_DOWN].includes(
@@ -120,25 +123,24 @@ export const Trigger = forwardRef<El, TriggerProps>((props, ref) => {
     onMouseMove?.(e);
   };
 
-  /**
-   * Handles pointer up on Root trigger.
-   * Changes state on pointer up to emulate onClick behavior.
-   */
-  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (mode === ContextMenuMode.CLICK) {
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+
+    if (!event.defaultPrevented && mode === ContextMenuMode.CLICK) {
       onOpenByKeyboard?.(!isOpen);
     }
-
-    onPointerUp?.(e);
   };
+
+  const buttonRef = useMenuTriggerRef(triggerRef, contentRef, ref);
 
   return (
     <RadixDropdownMenuTrigger
-      ref={mergeRefs(triggerRef, ref)}
+      ref={buttonRef}
       className={cx(className)}
       data-highlighted={isOpen || isHovered ? '' : undefined}
       onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
+      onPointerUp={onPointerUp}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
