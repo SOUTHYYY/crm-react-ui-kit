@@ -11,10 +11,13 @@ const TEST_ID = 'ColorPill';
 
 const STATUS = 'Contract discussion';
 
-const renderColorPill = (props: Partial<ColorPillProps> = {}) => {
+const renderColorPill = ({
+  children = STATUS,
+  ...props
+}: Partial<ColorPillProps> = {}) => {
   render(
     <ColorPill theme={ColorPillTheme} data-testid={TEST_ID} {...props}>
-      {props.children ?? STATUS}
+      {children}
     </ColorPill>
   );
 
