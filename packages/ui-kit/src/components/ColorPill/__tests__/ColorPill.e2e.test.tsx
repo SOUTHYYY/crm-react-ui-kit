@@ -288,6 +288,18 @@ test.describe('ColorPill Measurements', () => {
     await expect(label).toHaveCSS('font-weight', '700');
   });
 
+  test('hidden attribute', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ hidden: true }}
+        theme={ColorPillTheme}
+      />
+    );
+
+    await expect(page.getByTestId(TEST_ID)).toBeHidden();
+  });
+
   test('stretched', async ({ mount, page, appearance }) => {
     await mount(
       <ColorPillStretchedPlaygroundItem

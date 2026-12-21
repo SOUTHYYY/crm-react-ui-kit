@@ -19,6 +19,14 @@
   background-color: var(--crm-ui-kit-color-pill-background-color);
 }
 
+/**
+ * The `display` above is stronger than the `hidden` rule of the browser.
+ * `:where` keeps the specificity of one class for the consumer.
+ */
+.color_pill:where([hidden]) {
+  display: none;
+}
+
 .label {
   /**
    * A rule of the page for `span` or `*` is stronger than inheritance.
