@@ -14,8 +14,8 @@ export interface ColorPillProps extends React.ComponentPropsWithoutRef<'span'> {
    */
   theme: ColorPillThemeType;
   /**
-   * Status name. It stays on one line. When it does not fit, it is trimmed
-   * with an ellipsis and the full text is shown in the browser tooltip.
+   * Status name. It stays on one line and is trimmed with an ellipsis when
+   * it does not fit. Text content also provides the default browser tooltip.
    */
   children?: React.ReactNode;
 }

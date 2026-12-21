@@ -53,7 +53,6 @@ const LINE_HEIGHT = 15;
 const TEXT_OFFSET = 6;
 const THEME_BACKGROUND = 'rgb(152, 203, 255)';
 const TEXT_COLOR = 'rgb(54, 59, 68)';
-const NO_OVERLAY = 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))';
 
 /**
  * Has marks above and below the line.
@@ -194,7 +193,7 @@ test.describe('ColorPill Measurements', () => {
       const pill = page.getByTestId(TEST_ID);
 
       await expect(pill).toHaveCSS('background-color', THEME_BACKGROUND);
-      await expect(pill).toHaveCSS('background-image', NO_OVERLAY);
+      await expect(pill).toHaveCSS('background-image', 'none');
       await expect(pill).toHaveCSS('opacity', '1');
       await expect(pill.locator('span')).toHaveCSS('color', TEXT_COLOR);
     });

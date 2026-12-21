@@ -1,7 +1,29 @@
-/*
- * `.pill` does not set `justify-content`, so the order of the stylesheets
- * does not decide where the text stands.
- */
 .color_pill {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--crm-ui-kit-color-pill-height);
+  padding: var(--crm-ui-kit-color-pill-padding);
+
+  font-family: var(--crm-ui-kit-color-pill-font), Arial, sans-serif;
+  font-size: var(--crm-ui-kit-color-pill-font-size);
+  font-style: normal;
+  font-weight: var(--crm-ui-kit-color-pill-font-weight);
+  line-height: var(--crm-ui-kit-color-pill-line-height);
+  color: var(--crm-ui-kit-color-pill-color);
+
+  border: 0;
+  border-radius: var(--crm-ui-kit-color-pill-border-radius);
+  background-color: var(--crm-ui-kit-color-pill-background-color);
+}
+
+.label {
+  font: inherit;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
