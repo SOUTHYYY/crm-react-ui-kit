@@ -8,6 +8,9 @@ import { type ColorPillThemeType } from './ColorPill.themes';
 
 import s from './ColorPill.module.css';
 
+/**
+ * Returns the text of `children`, `undefined` when it is empty or has elements.
+ */
 const getPlainText = (children: React.ReactNode) => {
   const nodes = React.Children.toArray(children);
 

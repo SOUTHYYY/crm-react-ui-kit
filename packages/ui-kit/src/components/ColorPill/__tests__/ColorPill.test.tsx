@@ -14,7 +14,7 @@ const STATUS = 'Contract discussion';
 const renderColorPill = (props: Partial<ColorPillProps> = {}) => {
   render(
     <ColorPill theme={ColorPillTheme} data-testid={TEST_ID} {...props}>
-      {STATUS}
+      {props.children ?? STATUS}
     </ColorPill>
   );
 
@@ -42,6 +42,21 @@ describe('ColorPill', () => {
       const pill = renderColorPill({ title });
 
       expect(pill).toHaveAttribute('title', title);
+    });
+
+    it('should join strings and numbers', () => {
+      const pill = renderColorPill({ children: ['Leads (', 3, ')'] });
+
+      expect(pill).toHaveAttribute('title', 'Leads (3)');
+    });
+
+    it.each([
+      ['an element inside', <b key="name">{STATUS}</b>],
+      ['an empty name', ''],
+    ])('should be absent for %s', (_, children) => {
+      const pill = renderColorPill({ children });
+
+      expect(pill).not.toHaveAttribute('title');
     });
   });
 });
