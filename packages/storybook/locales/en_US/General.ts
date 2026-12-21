@@ -226,9 +226,4 @@ export default {
    * ScrollArea
    */
   'Long text': 'Long Text',
-
-  /**
-   * Pill
-   */
-  'Focus on click': 'Focus on click',
 };
