@@ -8,14 +8,18 @@ import { type PillThemeType } from './Pill.themes';
  */
 export interface PillProps extends React.ComponentPropsWithoutRef<'span'> {
   /**
-   * Object with CSS properties of the theme. Sizes: `PillTheme` (24 px) and
-   * `PillSmallTheme` (20 px). A tag color is set by overriding
+   * Object with CSS properties of the theme. Sizes: `PillPrimaryTheme` (24 px) and
+   * `PillPrimarySmallTheme` (20 px). A tag color is set by overriding
    * `--crm-ui-kit-pill-border-color` and `--crm-ui-kit-pill-overlay-color`.
+   * Every new theme object adds a `<style>` element with its values as is:
+   * create the theme of a color once and check a color from data first, for
+   * example with `/^[\da-f]{6}$/i`.
    */
   theme: PillThemeType;
   /**
-   * Value to show. It stays on one line. When it does not fit, it is trimmed
-   * with an ellipsis and the full text is shown in the browser tooltip.
+   * Value to show. It stays on one line and is trimmed with an ellipsis when
+   * it does not fit. When it is text, the browser tooltip always shows it in
+   * full.
    */
   children?: React.ReactNode;
   /**

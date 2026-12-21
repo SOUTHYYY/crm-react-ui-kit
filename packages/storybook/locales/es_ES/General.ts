@@ -27,7 +27,6 @@ export default {
   'Directions': 'Direcciones',
   'Modes': 'Modos',
   'Vertical Menu': 'Menú vertical',
-  'Tag Colors': 'Colores de etiquetas',
   'Stage Colors': 'Colores de etapas',
   'Type': 'Tipo',
 
@@ -194,7 +193,8 @@ export default {
   /* ScrollArea */
   'Long text': 'Texto largo',
 
-  /* Pill */
-  'VIP': 'VIP',
-  'Partner': 'Socio',
+  /**
+   * Pill
+   */
+  'Focus on click': 'Foco al hacer clic',
 };

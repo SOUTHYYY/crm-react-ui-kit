@@ -21,6 +21,8 @@ import {
 
 type PillTestProps = Partial<PillProps>;
 
+type PillThemeName = 'PillTheme' | 'PillSmallTheme';
+
 const TEST_ID = 'pill';
 
 /**
@@ -34,13 +36,16 @@ const VipTagTheme: PillThemeType = {
   '--crm-ui-kit-pill-overlay-color': '#10599D4D',
 };
 
+/**
+ * Its border differs from the focused one: the VIP border is close to it.
+ */
 const PartnerTagTheme: PillThemeType = {
   ...PillSmallTheme,
   '--crm-ui-kit-pill-border-color': '#6A0F49',
   '--crm-ui-kit-pill-overlay-color': '#6A0F494D',
 };
 
-const THEMES: Array<[string, PillThemeType]> = [
+const THEMES: Array<[PillThemeName, PillThemeType]> = [
   ['PillTheme', PillTheme],
   ['PillSmallTheme', PillSmallTheme],
 ];
@@ -48,12 +53,12 @@ const THEMES: Array<[string, PillThemeType]> = [
 /**
  * Values of the design.
  */
-const SIZES: Record<string, { height: number; paddingTop: number }> = {
+const SIZES: Record<PillThemeName, { height: number; paddingTop: number }> = {
   PillTheme: { height: 24, paddingTop: 1 },
   PillSmallTheme: { height: 20, paddingTop: 0 },
 };
 
-const FONTS: Record<string, { fontSize: string; lineHeight: string }> = {
+const FONTS: Record<PillThemeName, { fontSize: string; lineHeight: string }> = {
   PillTheme: { fontSize: '15px', lineHeight: '20px' },
   PillSmallTheme: { fontSize: '13px', lineHeight: '18px' },
 };
@@ -116,8 +121,7 @@ const stateCases: Array<[string, PillTestProps]> = [
 
 const tagCases: Array<[string, PillThemeType, PillTestProps]> = [
   ['vip', VipTagTheme, { children: 'VIP' }],
-  ['partner', PartnerTagTheme, { children: 'Partner' }],
-  ['vip focus', VipTagTheme, { ...FOCUS, children: 'VIP' }],
+  ['partner focus', PartnerTagTheme, { ...FOCUS, children: 'Partner' }],
   ['vip invalid', VipTagTheme, { children: 'VIP', isInvalid: true }],
 ];
 
