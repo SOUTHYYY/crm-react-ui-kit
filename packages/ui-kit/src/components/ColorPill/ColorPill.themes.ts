@@ -33,12 +33,12 @@ const ColorPillBaseValues: Omit<
     'var(--crm-ui-kit-border-radius-default)',
 };
 
-export const ColorPillTheme: ColorPillThemeType = {
+export const ColorPillPrimaryTheme: ColorPillThemeType = {
   ...ColorPillBaseValues,
   '--crm-ui-kit-color-pill-height': '24px',
 };
 
-export const ColorPillSmallTheme: ColorPillThemeType = {
+export const ColorPillPrimarySmallTheme: ColorPillThemeType = {
   ...ColorPillBaseValues,
   '--crm-ui-kit-color-pill-height': '18px',
 };

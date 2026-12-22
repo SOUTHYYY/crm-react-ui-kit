@@ -1,31 +1,31 @@
 import { Title, Meta } from '@storybook/blocks';
 import * as ColorPillStories from './ColorPill.stories';
 import { ThemeVisualization } from '@storybook-utils/components';
-import { ColorPillTheme, ColorPillSmallTheme } from '..';
+import { ColorPillPrimaryTheme, ColorPillPrimarySmallTheme } from '..';
 import { i18n } from '@i18n';
 
 <Meta title="Components/ColorPill/Themes" of={ColorPillStories} />
 
 <Title>{i18n.t('Themes')}</Title>
 
-## ColorPillTheme
+## ColorPillPrimaryTheme
 
 ```jsx
-import { ColorPillTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
+import { ColorPillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
 ```
 
 <ThemeVisualization
-  theme={ColorPillTheme}
-  of={ColorPillStories.ColorPillThemeStory}
+  theme={ColorPillPrimaryTheme}
+  of={ColorPillStories.ColorPillPrimaryThemeStory}
 />
 
-## ColorPillSmallTheme
+## ColorPillPrimarySmallTheme
 
 ```jsx
-import { ColorPillSmallTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
+import { ColorPillPrimarySmallTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
 ```
 
 <ThemeVisualization
-  theme={ColorPillSmallTheme}
-  of={ColorPillStories.ColorPillSmallThemeStory}
+  theme={ColorPillPrimarySmallTheme}
+  of={ColorPillStories.ColorPillPrimarySmallThemeStory}
 />

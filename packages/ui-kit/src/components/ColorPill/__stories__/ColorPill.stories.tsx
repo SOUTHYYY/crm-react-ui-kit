@@ -5,7 +5,11 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import { ColorPill, ColorPillSmallTheme, ColorPillTheme } from '..';
+import {
+  ColorPill,
+  ColorPillPrimarySmallTheme,
+  ColorPillPrimaryTheme,
+} from '..';
 
 const CONTRACT_STAGE_COLOR = '#FFCE5A';
 
@@ -24,16 +28,16 @@ const STAGE_COLORS: Array<[string, string | undefined]> = [
 ];
 
 const themeMap = {
-  ColorPillTheme,
-  ColorPillSmallTheme,
+  ColorPillPrimaryTheme,
+  ColorPillPrimarySmallTheme,
 };
 
 const USAGE = `
-import { ColorPill, ColorPillTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
+import { ColorPill, ColorPillPrimaryTheme } from '@kommo-crm/crm-react-ui-kit/ColorPill';
 
 function App() {
   return (
-    <ColorPill theme={ColorPillTheme} backgroundColor="${CONTRACT_STAGE_COLOR}">
+    <ColorPill theme={ColorPillPrimaryTheme} backgroundColor="${CONTRACT_STAGE_COLOR}">
       ${i18n.t('Contract discussion')}
     </ColorPill>
   );
@@ -78,7 +82,7 @@ const meta = {
     children: { control: 'text' },
   },
   args: {
-    theme: ColorPillTheme,
+    theme: ColorPillPrimaryTheme,
     backgroundColor: CONTRACT_STAGE_COLOR,
     children: i18n.t('Contract discussion'),
   },
@@ -96,20 +100,22 @@ export const StageColors: Story = {
   },
   render: (props) => (
     <div style={COLUMN_STYLE}>
-      {[ColorPillTheme, ColorPillSmallTheme].map((theme, index) => (
-        <div key={index} style={ROW_STYLE}>
-          {STAGE_COLORS.map(([name, color]) => (
-            <ColorPill
-              key={name}
-              {...props}
-              theme={theme}
-              backgroundColor={color}
-            >
-              {i18n.t(name)}
-            </ColorPill>
-          ))}
-        </div>
-      ))}
+      {[ColorPillPrimaryTheme, ColorPillPrimarySmallTheme].map(
+        (theme, index) => (
+          <div key={index} style={ROW_STYLE}>
+            {STAGE_COLORS.map(([name, color]) => (
+              <ColorPill
+                key={name}
+                {...props}
+                theme={theme}
+                backgroundColor={color}
+              >
+                {i18n.t(name)}
+              </ColorPill>
+            ))}
+          </div>
+        )
+      )}
     </div>
   ),
 };
@@ -122,14 +128,14 @@ export const Ellipsis: Story = {
       <div style={NARROW_PARENT_STYLE}>
         <ColorPill
           {...props}
-          theme={ColorPillSmallTheme}
+          theme={ColorPillPrimarySmallTheme}
           backgroundColor={CONTRACT_STAGE_COLOR}
         />
       </div>
       <div style={NARROW_PARENT_STYLE}>
         <ColorPill
           {...props}
-          theme={ColorPillTheme}
+          theme={ColorPillPrimaryTheme}
           backgroundColor={CLOSED_WON_STAGE_COLOR}
         />
       </div>
@@ -137,19 +143,19 @@ export const Ellipsis: Story = {
   ),
 };
 
-export const ColorPillThemeStory: Story = {
+export const ColorPillPrimaryThemeStory: Story = {
   tags: ['!dev'],
   args: {
-    theme: ColorPillTheme,
+    theme: ColorPillPrimaryTheme,
     backgroundColor: undefined,
     children: i18n.t('ColorPill'),
   },
 };
 
-export const ColorPillSmallThemeStory: Story = {
+export const ColorPillPrimarySmallThemeStory: Story = {
   tags: ['!dev'],
   args: {
-    theme: ColorPillSmallTheme,
+    theme: ColorPillPrimarySmallTheme,
     backgroundColor: undefined,
     children: i18n.t('ColorPill'),
   },

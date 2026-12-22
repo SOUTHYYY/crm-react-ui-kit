@@ -6,8 +6,8 @@ import { test } from '@crm-react-ui-kit-e2e/test';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
-  ColorPillSmallTheme,
-  ColorPillTheme,
+  ColorPillPrimarySmallTheme,
+  ColorPillPrimaryTheme,
   type ColorPillProps,
   type ColorPillThemeType,
 } from '..';
@@ -23,18 +23,22 @@ type ColorPillTestProps = Partial<ColorPillProps>;
 
 const TEST_ID = 'color-pill';
 
-type ThemeName = 'ColorPillTheme' | 'ColorPillSmallTheme';
+type ThemeName = 'ColorPillPrimaryTheme' | 'ColorPillPrimarySmallTheme';
 
 /**
  * Name of the theme, theme and title of its screenshots.
  */
 const THEMES: Array<[ThemeName, ColorPillThemeType, string]> = [
-  ['ColorPillTheme', ColorPillTheme, 'ColorPill'],
-  ['ColorPillSmallTheme', ColorPillSmallTheme, 'ColorPill Small'],
+  ['ColorPillPrimaryTheme', ColorPillPrimaryTheme, 'ColorPill Primary'],
+  [
+    'ColorPillPrimarySmallTheme',
+    ColorPillPrimarySmallTheme,
+    'ColorPill Primary Small',
+  ],
 ];
 
 const RejectedStatusTheme: ColorPillThemeType = {
-  ...ColorPillTheme,
+  ...ColorPillPrimaryTheme,
   '--crm-ui-kit-color-pill-color': '#FFFFFF',
 };
 
@@ -42,8 +46,8 @@ const RejectedStatusTheme: ColorPillThemeType = {
  * Values of the design; they are the same in both appearances.
  */
 const HEIGHTS: Record<ThemeName, number> = {
-  ColorPillTheme: 24,
-  ColorPillSmallTheme: 18,
+  ColorPillPrimaryTheme: 24,
+  ColorPillPrimarySmallTheme: 18,
 };
 
 const LINE_HEIGHT = 15;
@@ -75,17 +79,23 @@ const stateCases: Array<[string, ColorPillTestProps]> = [
 const colorCases: Array<
   [string, ColorPillThemeType, ColorPillTestProps, string, string]
 > = [
-  ['colors ColorPillTheme', ColorPillTheme, {}, THEME_BACKGROUND, TEXT_COLOR],
   [
-    'colors ColorPillSmallTheme',
-    ColorPillSmallTheme,
+    'colors ColorPillPrimaryTheme',
+    ColorPillPrimaryTheme,
+    {},
+    THEME_BACKGROUND,
+    TEXT_COLOR,
+  ],
+  [
+    'colors ColorPillPrimarySmallTheme',
+    ColorPillPrimarySmallTheme,
     {},
     THEME_BACKGROUND,
     TEXT_COLOR,
   ],
   [
     'status color',
-    ColorPillTheme,
+    ColorPillPrimaryTheme,
     { backgroundColor: '#FFCE5A' },
     'rgb(255, 206, 90)',
     TEXT_COLOR,
@@ -187,7 +197,7 @@ for (const [themeName, theme, title] of THEMES) {
 }
 
 test.describe('ColorPill Stretched', () => {
-  test('ColorPillTheme', async ({
+  test('ColorPillPrimaryTheme', async ({
     mount,
     appearance,
     expectScreenshotClippedToContent,
@@ -196,7 +206,7 @@ test.describe('ColorPill Stretched', () => {
       <ColorPillStretchedPlaygroundItem
         appearance={appearance}
         props={{}}
-        theme={ColorPillTheme}
+        theme={ColorPillPrimaryTheme}
       />
     );
     await expectScreenshotClippedToContent();
@@ -282,7 +292,7 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillPlaygroundItem
         appearance={appearance}
         props={{ style: FONT_STYLE }}
-        theme={ColorPillTheme}
+        theme={ColorPillPrimaryTheme}
       />
     );
 
@@ -297,7 +307,7 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillPlaygroundItem
         appearance={appearance}
         props={{ hidden: true }}
-        theme={ColorPillTheme}
+        theme={ColorPillPrimaryTheme}
       />
     );
 
@@ -309,7 +319,7 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillStretchedPlaygroundItem
         appearance={appearance}
         props={{}}
-        theme={ColorPillTheme}
+        theme={ColorPillPrimaryTheme}
       />
     );
 
@@ -326,7 +336,7 @@ test.describe('ColorPill Measurements', () => {
       <ColorPillEllipsisPlaygroundItem
         appearance={appearance}
         props={{}}
-        theme={ColorPillTheme}
+        theme={ColorPillPrimaryTheme}
       />
     );
 

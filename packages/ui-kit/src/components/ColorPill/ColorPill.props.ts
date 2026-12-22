@@ -8,8 +8,8 @@ import { type ColorPillThemeType } from './ColorPill.themes';
  */
 export interface ColorPillProps extends React.ComponentPropsWithoutRef<'span'> {
   /**
-   * Object with CSS properties of the theme. Sizes: `ColorPillTheme` (24 px)
-   * and `ColorPillSmallTheme` (18 px).
+   * Object with CSS properties of the theme. Sizes:
+   * `ColorPillPrimaryTheme` (24 px) and `ColorPillPrimarySmallTheme` (18 px).
    */
   theme: ColorPillThemeType;
   /**

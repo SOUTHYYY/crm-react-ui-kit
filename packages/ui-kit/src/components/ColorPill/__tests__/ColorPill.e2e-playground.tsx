@@ -7,8 +7,8 @@ import {
 
 import {
   ColorPill,
-  ColorPillSmallTheme,
-  ColorPillTheme,
+  ColorPillPrimarySmallTheme,
+  ColorPillPrimaryTheme,
   type ColorPillProps,
   type ColorPillThemeType,
 } from '..';
@@ -30,8 +30,8 @@ const STAGE_COLORS: Array<[string, string | undefined]> = [
 ];
 
 const THEMES = {
-  ColorPillTheme,
-  ColorPillSmallTheme,
+  ColorPillPrimaryTheme,
+  ColorPillPrimarySmallTheme,
 };
 
 /**

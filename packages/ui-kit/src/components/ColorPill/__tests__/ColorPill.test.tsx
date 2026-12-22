@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import { ColorPill, ColorPillTheme, type ColorPillProps } from '..';
+import { ColorPill, ColorPillPrimaryTheme, type ColorPillProps } from '..';
 
 import '@testing-library/jest-dom';
 
@@ -16,7 +16,7 @@ const renderColorPill = ({
   ...props
 }: Partial<ColorPillProps> = {}) => {
   render(
-    <ColorPill theme={ColorPillTheme} data-testid={TEST_ID} {...props}>
+    <ColorPill theme={ColorPillPrimaryTheme} data-testid={TEST_ID} {...props}>
       {children}
     </ColorPill>
   );
@@ -28,7 +28,7 @@ describe('ColorPill', () => {
   itFollowsComponentContract({
     component: ColorPill,
     displayName: 'ColorPill',
-    props: { theme: ColorPillTheme, children: STATUS },
+    props: { theme: ColorPillPrimaryTheme, children: STATUS },
   });
 
   describe('backgroundColor', () => {
