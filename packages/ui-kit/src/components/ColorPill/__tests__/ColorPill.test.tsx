@@ -31,6 +31,36 @@ describe('ColorPill', () => {
     props: { theme: ColorPillTheme, children: STATUS },
   });
 
+  describe('backgroundColor', () => {
+    it('should set the background variable on the root', () => {
+      const pill = renderColorPill({ backgroundColor: '#FFCE5A' });
+
+      expect(
+        pill.style.getPropertyValue('--crm-ui-kit-color-pill-background-color')
+      ).toBe('#FFCE5A');
+    });
+
+    it('should keep the style of the consumer', () => {
+      const pill = renderColorPill({
+        backgroundColor: '#FFCE5A',
+        style: { width: '100%' },
+      });
+
+      expect(pill).toHaveStyle({ width: '100%' });
+      expect(
+        pill.style.getPropertyValue('--crm-ui-kit-color-pill-background-color')
+      ).toBe('#FFCE5A');
+    });
+
+    it('should leave the background to the theme without the prop', () => {
+      const pill = renderColorPill();
+
+      expect(
+        pill.style.getPropertyValue('--crm-ui-kit-color-pill-background-color')
+      ).toBe('');
+    });
+  });
+
   describe('title', () => {
     it('should repeat the status name', () => {
       const pill = renderColorPill();

@@ -33,15 +33,9 @@ const THEMES: Array<[ThemeName, ColorPillThemeType, string]> = [
   ['ColorPillSmallTheme', ColorPillSmallTheme, 'ColorPill Small'],
 ];
 
-const ContractStageTheme: ColorPillThemeType = {
-  ...ColorPillTheme,
-  '--crm-ui-kit-color-pill-background-color': '#FFCE5A',
-};
-
 const RejectedStatusTheme: ColorPillThemeType = {
   ...ColorPillTheme,
   '--crm-ui-kit-color-pill-color': '#FFFFFF',
-  '--crm-ui-kit-color-pill-background-color': '#CE3942',
 };
 
 /**
@@ -76,20 +70,30 @@ const stateCases: Array<[string, ColorPillTestProps]> = [
 ];
 
 /**
- * Test name, theme, background color and text color.
+ * Test name, theme, props, background color and text color.
  */
-const colorCases: Array<[string, ColorPillThemeType, string, string]> = [
-  ['colors ColorPillTheme', ColorPillTheme, THEME_BACKGROUND, TEXT_COLOR],
+const colorCases: Array<
+  [string, ColorPillThemeType, ColorPillTestProps, string, string]
+> = [
+  ['colors ColorPillTheme', ColorPillTheme, {}, THEME_BACKGROUND, TEXT_COLOR],
   [
     'colors ColorPillSmallTheme',
     ColorPillSmallTheme,
+    {},
     THEME_BACKGROUND,
     TEXT_COLOR,
   ],
-  ['status color', ContractStageTheme, 'rgb(255, 206, 90)', TEXT_COLOR],
+  [
+    'status color',
+    ColorPillTheme,
+    { backgroundColor: '#FFCE5A' },
+    'rgb(255, 206, 90)',
+    TEXT_COLOR,
+  ],
   [
     'text color of the theme',
     RejectedStatusTheme,
+    { backgroundColor: '#CE3942' },
     'rgb(206, 57, 66)',
     'rgb(255, 255, 255)',
   ],
@@ -200,12 +204,12 @@ test.describe('ColorPill Stretched', () => {
 });
 
 test.describe('ColorPill Measurements', () => {
-  for (const [name, theme, background, color] of colorCases) {
+  for (const [name, theme, props, background, color] of colorCases) {
     test(name, async ({ mount, page, appearance }) => {
       await mount(
         <ColorPillPlaygroundItem
           appearance={appearance}
-          props={{}}
+          props={props}
           theme={theme}
         />
       );

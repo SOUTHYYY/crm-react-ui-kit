@@ -20,8 +20,8 @@ const LONG_WORD = 'Otorrinolaringologista';
 /**
  * Stages of the examples in the design; the first one has the theme color.
  */
-const STAGE_COLORS: Array<[string, string | null]> = [
-  ['ColorPill', null],
+const STAGE_COLORS: Array<[string, string | undefined]> = [
+  ['ColorPill', undefined],
   ['Contract discussion', '#FFCE5A'],
   ['Initial contact', '#FFF000'],
   ['Closed - won', '#87F2C0'],
@@ -29,22 +29,9 @@ const STAGE_COLORS: Array<[string, string | null]> = [
   ['Draft', '#F2F3F4'],
 ];
 
-/**
- * Builds one theme per stage color once, as a consumer does.
- */
-const createStageThemes = (
-  theme: ColorPillThemeType
-): Array<[string, ColorPillThemeType]> =>
-  STAGE_COLORS.map(([name, color]) => [
-    name,
-    color
-      ? { ...theme, '--crm-ui-kit-color-pill-background-color': color }
-      : theme,
-  ]);
-
-const STAGE_THEMES = {
-  ColorPillTheme: createStageThemes(ColorPillTheme),
-  ColorPillSmallTheme: createStageThemes(ColorPillSmallTheme),
+const THEMES = {
+  ColorPillTheme,
+  ColorPillSmallTheme,
 };
 
 /**
@@ -82,7 +69,7 @@ interface ColorPillStageColorsPlaygroundProps
    * Theme that the stage colors are laid over. A name, not the object:
    * Playwright copies the props of a mounted component.
    */
-  themeName: keyof typeof STAGE_THEMES;
+  themeName: keyof typeof THEMES;
 }
 
 export const ColorPillPlaygroundItem = ({
@@ -115,11 +102,12 @@ export const ColorPillStageColorsPlaygroundItem = ({
   >
     {(p) => (
       <div style={{ ...FIELD_STYLE, ...ROW_STYLE }}>
-        {STAGE_THEMES[themeName].map(([name, stageTheme]) => (
+        {STAGE_COLORS.map(([name, color]) => (
           <ColorPill
             key={name}
             {...p}
-            theme={stageTheme}
+            theme={THEMES[themeName]}
+            backgroundColor={color}
             data-testid="color-pill"
           >
             {name}
