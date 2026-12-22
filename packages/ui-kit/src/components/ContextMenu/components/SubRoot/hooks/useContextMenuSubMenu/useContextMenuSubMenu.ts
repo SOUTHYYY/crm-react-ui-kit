@@ -2,10 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useIsTouchDevice } from '@kommo-crm/react-hooks';
 
-import { hasNestedPanel } from '@ui-kit/components/ContextMenu/hooks/useMenuLayer/useMenuLayer';
-
-import { focusFirstFocusableItem } from '@ui-kit/components/ContextMenu/utils';
-
+import { hasNestedPanel } from '../../../../hooks/useMenuLayer/useMenuLayer';
+import { focusFirstFocusableItem } from '../../../../utils';
 import { ContextMenuMode } from '../../../../ContextMenu.enums';
 
 import { useLevelContext, useSubMenuContext } from '../../../../providers';
