@@ -2,25 +2,13 @@ import React, { forwardRef } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
+import { getPlainText } from '@ui-kit/lib/react';
 import { type CrmUiKitCSSProperties } from '@ui-kit/lib/theme';
 
 import { type ColorPillProps } from './ColorPill.props';
 import { type ColorPillThemeType } from './ColorPill.themes';
 
 import s from './ColorPill.module.css';
-
-/**
- * Returns the text of `children`, `undefined` when it is empty or has elements.
- */
-const getPlainText = (children: React.ReactNode) => {
-  const nodes = React.Children.toArray(children);
-
-  if (nodes.some((node) => typeof node === 'object')) {
-    return undefined;
-  }
-
-  return nodes.join('') || undefined;
-};
 
 /**
  * Status, such as a pipeline stage, on a colored background.
