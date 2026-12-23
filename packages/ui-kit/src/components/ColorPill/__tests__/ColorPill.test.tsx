@@ -86,6 +86,15 @@ describe('ColorPill', () => {
       expect(pill).toHaveClass('light');
     });
 
+    it('should give way to the shorthand background in the style', () => {
+      const pill = renderColorPill({
+        backgroundColor: '#FFFFFF',
+        style: { background: 'red' },
+      });
+
+      expect(pill.style.backgroundColor).toBe('red');
+    });
+
     it.each([[null], [undefined]])(
       'should leave the pill without a background for %s from JS data',
       (backgroundColor) => {
@@ -173,17 +182,14 @@ describe('ColorPill', () => {
     });
 
     /**
-     * Gives the computed background of a connected element: the color of the
-     * consumer style when it has one, else the variable. A detached element has
-     * none, as in a browser.
+     * Gives a connected element the resolved variable as its computed
+     * background. A detached element has none, as in a browser.
      */
     const mockComputedStyle = (getVariable: () => string) => {
       jest.spyOn(window, 'getComputedStyle').mockImplementation(
         (element) =>
           ({
-            backgroundColor: element.isConnected
-              ? (element as HTMLElement).style.backgroundColor || getVariable()
-              : '',
+            backgroundColor: element.isConnected ? getVariable() : '',
           }) as CSSStyleDeclaration
       );
     };
@@ -191,7 +197,6 @@ describe('ColorPill', () => {
     const renderVariablePill = (props: {
       as?: 'span' | 'button';
       className?: string;
-      style?: React.CSSProperties;
     }) => (
       <ColorPill
         {...(props as ColorPillProps)}
@@ -203,16 +208,15 @@ describe('ColorPill', () => {
       </ColorPill>
     );
 
-    it('should measure the background in the style of the consumer', () => {
-      mockComputedStyle(() => 'rgb(255, 255, 255)');
+    it('should measure a variable in the style of the consumer', () => {
+      mockComputedStyle(() => 'rgb(15, 34, 49)');
 
-      const { rerender } = render(renderVariablePill({}));
+      const pill = renderColorPill({
+        backgroundColor: '#FFFFFF',
+        style: { backgroundColor: 'var(--status)' },
+      });
 
-      expect(screen.getByTestId(TEST_ID)).not.toHaveClass('light');
-
-      rerender(renderVariablePill({ style: { backgroundColor: '#0F2231' } }));
-
-      expect(screen.getByTestId(TEST_ID)).toHaveClass('light');
+      expect(pill).toHaveClass('light');
     });
 
     it('should measure the background at the end of a transition', () => {
@@ -330,7 +334,9 @@ describe('ColorPill', () => {
     });
 
     /**
-     * Fails under `tsc`: the test checks the type only.
+     * Checked by `tsc`, not by Jest: the directive becomes an error when the
+     * props accept `disabled` without `as`. TypeScript puts the error of a
+     * union on the declaration, so the object holds every required prop.
      */
     it('should forbid the attributes of a button without as', () => {
       // @ts-expect-error - a span has no `disabled`

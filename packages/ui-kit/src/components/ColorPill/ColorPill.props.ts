@@ -14,6 +14,7 @@ interface ColorPillOwnProps {
    * CSS variable. The text is light on a dark color and dark on the rest,
    * including a semi-transparent or invalid color. An empty string leaves the
    * pill without a background: a fallback color is passed by the consumer.
+   * `background-color` in `style` wins over it for the text color too.
    */
   backgroundColor: string;
   /**
