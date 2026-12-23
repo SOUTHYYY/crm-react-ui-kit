@@ -52,6 +52,19 @@ describe('ColorPill', () => {
       ).toBe('#FFCE5A');
     });
 
+    it('should give way to the background variable in the style', () => {
+      const pill = renderColorPill({
+        backgroundColor: '#FFCE5A',
+        style: {
+          '--crm-ui-kit-color-pill-background-color': '#CE3942',
+        } as React.CSSProperties,
+      });
+
+      expect(
+        pill.style.getPropertyValue('--crm-ui-kit-color-pill-background-color')
+      ).toBe('#CE3942');
+    });
+
     it('should leave the background to the theme without the prop', () => {
       const pill = renderColorPill();
 
