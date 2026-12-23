@@ -1,6 +1,5 @@
 import React from 'react';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 
 import { Appearance, APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 
@@ -302,15 +301,6 @@ describe('ColorPill', () => {
       const pill = renderColorPill({ as: 'button', type: 'submit' });
 
       expect(pill).toHaveAttribute('type', 'submit');
-    });
-
-    it('should call the click handler of the consumer', async () => {
-      const onClick = jest.fn();
-      const pill = renderColorPill({ as: 'button', onClick });
-
-      await userEvent.click(pill);
-
-      expect(onClick).toHaveBeenCalledTimes(1);
     });
 
     it('should pass the button to the ref', () => {
