@@ -1,5 +1,13 @@
 .stage_pill {
-  display: inline-flex;
+  /**
+   * The parts share the width equally. `max-content` stops a short name at its
+   * own width, and the other part gets the rest. The parts have no width rules
+   * of their own: on the stage they would depend on the order of the ColorPill
+   * stylesheet.
+   */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(auto, max-content);
   align-items: center;
   gap: var(--crm-ui-kit-stage-pill-gap);
   box-sizing: border-box;

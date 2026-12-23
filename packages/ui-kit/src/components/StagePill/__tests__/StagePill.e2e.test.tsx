@@ -61,14 +61,20 @@ const narrowCases: Array<
   ['table cell', { display: 'table-cell', maxWidth: 240 }, undefined],
   ['parent with a scroll', { width: 240, overflowX: 'auto' }, undefined],
   ['width of the consumer', { width: 600 }, { maxWidth: 240 }],
+  ['parent narrower than that width', { width: 240 }, { width: 300 }],
 ];
 
 /**
- * Runs in the browser.
+ * Runs in the browser. The first layout starts the font loading, and the text
+ * has another width until the font is ready.
  */
-const measure = (pill: Element) => {
+const measure = async (pill: Element) => {
   const [pipeline, stage] = Array.from(pill.children);
   const stageLabel = stage.firstElementChild!;
+
+  pill.getBoundingClientRect();
+  await document.fonts.ready;
+
   const root = pill.getBoundingClientRect();
   const pipelineRect = pipeline.getBoundingClientRect();
   const stageRect = stage.getBoundingClientRect();
@@ -92,6 +98,23 @@ const measure = (pill: Element) => {
       parent.scrollWidth > parent.clientWidth ||
       parent.scrollHeight > parent.clientHeight,
   };
+};
+
+/**
+ * Runs in the browser. A lazy chunk of the consumer has its own copy of the
+ * ColorPill stylesheet and adds it after StagePill. Returns the rule count.
+ */
+const loadColorPillStylesAgain = () => {
+  const rules = Array.from(document.styleSheets)
+    .flatMap((sheet) => Array.from(sheet.cssRules))
+    .map((rule) => rule.cssText)
+    .filter((text) => /^\.[\w-]*color_pill/.test(text));
+  const style = document.createElement('style');
+
+  style.textContent = rules.join('\n');
+  document.head.append(style);
+
+  return rules.length;
 };
 
 test.skip(
@@ -203,6 +226,26 @@ test.describe('StagePill Measurements', () => {
     });
   }
 
+  test('equal split in parent as wide as its content', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <StagePillPlaygroundItem
+        appearance={appearance}
+        fieldStyle={{ boxSizing: 'content-box', width: 240 }}
+        parentStyle={{ width: 'fit-content' }}
+        props={{ pipeline: LONG_PIPELINE, stage: LONG_STAGE }}
+      />
+    );
+
+    const result = await page.getByTestId(TEST_ID).evaluate(measure);
+
+    expect(result).toMatchObject({ width: 240, hasParentScroll: false });
+    expect(result.pipelineWidth).toBeCloseTo(103.5, 1);
+  });
+
   test('equal split next to a sibling', async ({ mount, page, appearance }) => {
     await mount(
       <StagePillPlaygroundItem
@@ -250,6 +293,28 @@ test.describe('StagePill Measurements', () => {
       expect(result.right).toBeCloseTo(3, 1);
     });
   }
+
+  test('ColorPill stylesheet loaded again after StagePill', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <StagePillPlaygroundItem
+        appearance={appearance}
+        parentStyle={{ width: 600 }}
+        props={{ pipeline: LONG_PIPELINE, stage: 'Nuevo' }}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+    const before = await pill.evaluate(measure);
+    const copiedRules = await page.evaluate(loadColorPillStylesAgain);
+
+    expect(copiedRules).toBeGreaterThan(0);
+    expect(before.isPipelineTrimmed).toBe(false);
+    expect(await pill.evaluate(measure)).toEqual(before);
+  });
 
   test('minimum width', async ({ mount, page, appearance }) => {
     await mount(

@@ -33,6 +33,8 @@ Both parts are required, the pipeline comes first. `ref`, `className`, `style` a
 
 The pill is as wide as its content and never wider than its parent. When two long names do not fit, they get the same width. A short name stays whole, and the long one takes the rest. Limit the width with `className` or `style` on the root.
 
+The grid of the root splits the width, and the parts have no width rules. ColorPill sets its own `max-width`, so a rule of the stage for the same property would win or lose by the order in which the stylesheets are loaded.
+
 ## Theming
 
 `StagePillPrimaryTheme` works in both appearances. The `--crm-ui-kit-stage-pill-pipeline-*` variables style the pipeline name, the other variables style the frame. The stage always has `ColorPillPrimarySmallTheme`.

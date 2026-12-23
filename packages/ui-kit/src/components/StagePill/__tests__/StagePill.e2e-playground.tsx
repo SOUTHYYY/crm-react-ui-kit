@@ -32,6 +32,10 @@ export interface StagePillPlaygroundProps
 interface StagePillParentPlaygroundProps
   extends ComponentPlaygroundProps<StagePillPlaygroundProps> {
   /**
+   * Style of the frame around the parent of the pill.
+   */
+  fieldStyle?: React.CSSProperties;
+  /**
    * Style of the element around the pill.
    */
   parentStyle?: React.CSSProperties;
@@ -95,6 +99,7 @@ const renderStagePill = ({
 export const StagePillPlaygroundItem = ({
   appearance,
   props,
+  fieldStyle,
   parentStyle,
   siblingWidth,
 }: StagePillParentPlaygroundProps) => (
@@ -103,7 +108,7 @@ export const StagePillPlaygroundItem = ({
     props={props}
   >
     {(p) => (
-      <div style={FIELD_STYLE}>
+      <div style={{ ...FIELD_STYLE, ...fieldStyle }}>
         <div style={parentStyle}>
           {renderStagePill(p)}
           {siblingWidth !== undefined && (

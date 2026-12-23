@@ -1,10 +1,4 @@
 .stage_pill_pipeline {
-  /**
-   * The parts share the width equally. `max-content` stops a short name at its
-   * own width, and the other part gets the rest.
-   */
-  flex: 1 1 0;
-  max-width: max-content;
   min-width: 0;
 
   font-family: var(--crm-ui-kit-stage-pill-pipeline-font), Arial, sans-serif;
