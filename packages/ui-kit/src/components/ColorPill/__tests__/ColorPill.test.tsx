@@ -86,13 +86,45 @@ describe('ColorPill', () => {
       expect(pill).toHaveClass('light');
     });
 
-    it('should give way to the shorthand background in the style', () => {
+    it('should keep the background of the prop for an empty one in the style', () => {
       const pill = renderColorPill({
-        backgroundColor: '#FFFFFF',
-        style: { background: 'red' },
+        backgroundColor: '#0F2231',
+        style: { backgroundColor: undefined },
       });
 
-      expect(pill.style.backgroundColor).toBe('red');
+      expect(pill.style.backgroundColor).toBe('rgb(15, 34, 49)');
+      expect(pill).toHaveClass('light');
+    });
+
+    it('should put the prop over the shorthand background in the style', () => {
+      const style = { background: 'red' };
+      const { rerender } = render(
+        <ColorPill
+          theme={ColorPillPrimaryTheme}
+          backgroundColor="#FFFFFF"
+          style={style}
+          data-testid={TEST_ID}
+        >
+          {STATUS}
+        </ColorPill>
+      );
+      const pill = screen.getByTestId(TEST_ID);
+
+      expect(pill.style.backgroundColor).toBe('rgb(255, 255, 255)');
+
+      rerender(
+        <ColorPill
+          theme={ColorPillPrimaryTheme}
+          backgroundColor="#0F2231"
+          style={style}
+          data-testid={TEST_ID}
+        >
+          {STATUS}
+        </ColorPill>
+      );
+
+      expect(pill.style.backgroundColor).toBe('rgb(15, 34, 49)');
+      expect(pill).toHaveClass('light');
     });
 
     it.each([[null], [undefined]])(
