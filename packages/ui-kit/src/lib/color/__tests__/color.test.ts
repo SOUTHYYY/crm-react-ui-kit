@@ -12,6 +12,10 @@ describe('parseColor', () => {
     ['color(srgb 1 0.5 0)', [255, 127.5, 0, 1]],
     ['color(srgb 0 0 0 / 0.2)', [0, 0, 0, 0.2]],
     ['  #FFF  ', [255, 255, 255, 1]],
+    ['rgba(0, 0, 0, 2)', [0, 0, 0, 1]],
+    ['rgba(0 0 0 / 200%)', [0, 0, 0, 1]],
+    ['rgb(0, 0, 5000)', [0, 0, 255, 1]],
+    ['color(srgb 1.2 0 0)', [255, 0, 0, 1]],
   ])('should read %s', (value, expected) => {
     expect(parseColor(value)).toEqual(expected);
   });
@@ -23,6 +27,11 @@ describe('parseColor', () => {
     ['a name', 'navy'],
     ['hsl()', 'hsl(210 60% 20%)'],
     ['percentages of rgb()', 'rgb(10%, 20%, 30%)'],
+    ['one number in rgb()', 'rgb(255)'],
+    ['two numbers in rgb()', 'rgb(10 20)'],
+    ['a slash after commas', 'rgb(0, 0, 0 / 1)'],
+    ['a comma after spaces', 'rgb(0 0 0, 1)'],
+    ['commas and spaces', 'rgb(10, 20 30)'],
     ['an empty string', ''],
   ])('should return null for %s', (_, value) => {
     expect(parseColor(value)).toBeNull();
@@ -40,10 +49,8 @@ describe('isDarkColor', () => {
     expect(isDarkColor(parseColor(hex)!)).toBe(expected);
   });
 
-  it('should take the limit of the CRM, 0.5 by default', () => {
-    const gray = parseColor('#808080')!;
-
-    expect(isDarkColor(gray)).toBe(false);
-    expect(isDarkColor(gray, 0.6)).toBe(true);
+  it('should take the limit of the CRM, 0.5', () => {
+    expect(isDarkColor(parseColor('#808080')!)).toBe(false);
+    expect(isDarkColor(parseColor('#7F7F7F')!)).toBe(true);
   });
 });

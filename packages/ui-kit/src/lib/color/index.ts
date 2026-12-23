@@ -8,12 +8,23 @@ const HEX_PATTERN = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const NUMBER = '(\\d*\\.?\\d+(?:e[+-]?\\d+)?)';
 
 /**
- * Alpha is a number or a percentage after a comma or a slash.
+ * Alpha is a number or a percentage after a slash.
  */
-const ALPHA = `(?:\\s*[,/]\\s*${NUMBER}(%)?)?`;
+const SLASH_ALPHA = `(?:\\s*/\\s*${NUMBER}(%)?)?`;
 
-const RGB_PATTERN = new RegExp(
-  `^rgba?\\(\\s*${NUMBER}\\s*,?\\s*${NUMBER}\\s*,?\\s*${NUMBER}${ALPHA}\\s*\\)$`,
+/**
+ * The comma syntax: `rgb(r, g, b)` and `rgba(r, g, b, a)`.
+ */
+const RGB_COMMA_PATTERN = new RegExp(
+  `^rgba?\\(\\s*${NUMBER}\\s*,\\s*${NUMBER}\\s*,\\s*${NUMBER}(?:\\s*,\\s*${NUMBER}(%)?)?\\s*\\)$`,
+  'i'
+);
+
+/**
+ * The space syntax: `rgb(r g b)` and `rgb(r g b / a)`.
+ */
+const RGB_SPACE_PATTERN = new RegExp(
+  `^rgba?\\(\\s*${NUMBER}\\s+${NUMBER}\\s+${NUMBER}${SLASH_ALPHA}\\s*\\)$`,
   'i'
 );
 
@@ -22,17 +33,26 @@ const RGB_PATTERN = new RegExp(
  * space, channels from 0 to 1.
  */
 const SRGB_PATTERN = new RegExp(
-  `^color\\(srgb\\s+${NUMBER}\\s+${NUMBER}\\s+${NUMBER}${ALPHA}\\s*\\)$`,
+  `^color\\(srgb\\s+${NUMBER}\\s+${NUMBER}\\s+${NUMBER}${SLASH_ALPHA}\\s*\\)$`,
   'i'
 );
 
+/**
+ * Returns alpha from 0 to 1: a browser clamps a greater value.
+ */
 const parseAlpha = (value: string | undefined, percent: string | undefined) => {
   if (value === undefined) {
     return 1;
   }
 
-  return percent ? Number(value) / 100 : Number(value);
+  return Math.min(percent ? Number(value) / 100 : Number(value), 1);
 };
+
+/**
+ * Returns a channel from 0 to 255: a browser clamps a greater value.
+ */
+const parseChannel = (value: string, scale = 1) =>
+  Math.min(Number(value) * scale, 255);
 
 const parseHex = (hex: string): RgbaColor => {
   const digits =
@@ -56,13 +76,13 @@ export const parseColor = (value: string): RgbaColor | null => {
     return parseHex(hex[1]);
   }
 
-  const rgb = color.match(RGB_PATTERN);
+  const rgb = color.match(RGB_COMMA_PATTERN) ?? color.match(RGB_SPACE_PATTERN);
 
   if (rgb) {
     return [
-      Number(rgb[1]),
-      Number(rgb[2]),
-      Number(rgb[3]),
+      parseChannel(rgb[1]),
+      parseChannel(rgb[2]),
+      parseChannel(rgb[3]),
       parseAlpha(rgb[4], rgb[5]),
     ];
   }
@@ -71,9 +91,9 @@ export const parseColor = (value: string): RgbaColor | null => {
 
   if (srgb) {
     return [
-      Number(srgb[1]) * 255,
-      Number(srgb[2]) * 255,
-      Number(srgb[3]) * 255,
+      parseChannel(srgb[1], 255),
+      parseChannel(srgb[2], 255),
+      parseChannel(srgb[3], 255),
       parseAlpha(srgb[4], srgb[5]),
     ];
   }
@@ -83,7 +103,8 @@ export const parseColor = (value: string): RgbaColor | null => {
 
 /**
  * Checks that a color is dark by its brightness, the rule of `isDarkColor` in
- * the CRM: the weights 299, 587 and 114 of the red, green and blue channels.
+ * the CRM: the weights 299, 587 and 114 of the red, green and blue channels
+ * and the limit 0.5.
  */
-export const isDarkColor = ([r, g, b]: RgbaColor, limit = 0.5) =>
-  (r * 299 + g * 587 + b * 114) / 255000 < limit;
+export const isDarkColor = ([r, g, b]: RgbaColor) =>
+  (r * 299 + g * 587 + b * 114) / 255000 < 0.5;

@@ -14,6 +14,7 @@ interface ColorPillOwnProps {
    * CSS variable. The text is light on a dark color and dark on the rest,
    * including a semi-transparent or invalid color. An empty string leaves the
    * pill without a background: a fallback color is passed by the consumer.
+   * `background-color` in `style` wins over it for the text color too.
    */
   backgroundColor: string;
   /**
@@ -23,8 +24,24 @@ interface ColorPillOwnProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Attributes of a button that a span does not have, such as `disabled` and
+ * `type`. The span props forbid them: without `as` the union would accept them
+ * and put them on the span.
+ */
+type ButtonOnlyAttributes = Partial<
+  Record<
+    Exclude<
+      keyof React.ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof React.HTMLAttributes<HTMLSpanElement>
+    >,
+    never
+  >
+>;
+
 interface ColorPillSpanProps
   extends ColorPillOwnProps,
+    ButtonOnlyAttributes,
     Omit<
       React.ComponentPropsWithoutRef<'span'>,
       keyof ColorPillOwnProps | 'color'

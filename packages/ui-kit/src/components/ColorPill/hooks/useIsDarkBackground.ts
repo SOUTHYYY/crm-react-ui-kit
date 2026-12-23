@@ -53,6 +53,24 @@ const subscribeToAppearance = (listener: () => void) => {
 };
 
 /**
+ * Checks the computed background of the element, as the browser resolved
+ * `var()`, `color-mix()`, the `style` and the classes of the consumer.
+ */
+const isDarkComputedBackground = (element: HTMLElement) =>
+  isDarkBackground(getComputedStyle(element).backgroundColor) ?? false;
+
+interface RootProps {
+  /**
+   * Tag of the root element.
+   */
+  tag: string;
+  /**
+   * Classes of the consumer on the root element.
+   */
+  className?: string;
+}
+
+/**
  * Returns `true` when the background needs the light text.
  *
  * A hex or `rgb()` color is checked during render. Any other value, such as
@@ -61,12 +79,17 @@ const subscribeToAppearance = (listener: () => void) => {
  */
 export const useIsDarkBackground = (
   ref: RefObject<HTMLElement>,
-  backgroundColor: string
+  backgroundColor: string,
+  { tag, className }: RootProps
 ) => {
   const isDarkValue = isDarkBackground(backgroundColor);
   const shouldMeasure = isDarkValue === undefined && backgroundColor !== '';
   const [isDarkMeasured, setIsDarkMeasured] = useState(false);
 
+  /**
+   * Measures again on a change of the root: another tag replaces the element,
+   * the classes of the consumer change its background.
+   */
   useLayoutEffect(() => {
     const element = ref.current;
 
@@ -75,15 +98,24 @@ export const useIsDarkBackground = (
     }
 
     const measure = () => {
-      const { backgroundColor: computed } = getComputedStyle(element);
-
-      setIsDarkMeasured(isDarkBackground(computed) ?? false);
+      setIsDarkMeasured(isDarkComputedBackground(element));
     };
 
     measure();
 
-    return subscribeToAppearance(measure);
-  }, [ref, shouldMeasure, backgroundColor]);
+    /**
+     * Measures again at the end of a transition: before it the computed style
+     * holds the background of its start.
+     */
+    element.addEventListener('transitionend', measure);
+
+    const unsubscribe = subscribeToAppearance(measure);
+
+    return () => {
+      element.removeEventListener('transitionend', measure);
+      unsubscribe();
+    };
+  }, [ref, shouldMeasure, backgroundColor, tag, className]);
 
   return isDarkValue ?? (shouldMeasure && isDarkMeasured);
 };
