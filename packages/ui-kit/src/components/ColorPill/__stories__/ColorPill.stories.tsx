@@ -16,15 +16,30 @@ const CONTRACT_STAGE_COLOR = '#FFCE5A';
 const CLOSED_WON_STAGE_COLOR = '#87F2C0';
 
 /**
- * Stages of the examples in the design; the first one has the theme color.
+ * Color of the first example in the design.
  */
-const STAGE_COLORS: Array<[string, string | undefined]> = [
-  ['ColorPill', undefined],
+const DEFAULT_COLOR = '#98CBFF';
+
+/**
+ * Stages of the examples in the design.
+ */
+const STAGE_COLORS: Array<[string, string]> = [
+  ['ColorPill', DEFAULT_COLOR],
   ['Contract discussion', CONTRACT_STAGE_COLOR],
   ['Initial contact', '#FFF000'],
   ['Closed - won', CLOSED_WON_STAGE_COLOR],
   ['Paid', '#CCFF66'],
   ['Draft', '#F2F3F4'],
+];
+
+/**
+ * A light, a dark and a variable background: the variable is light in the
+ * default appearance and dark in the alternative one.
+ */
+const TEXT_COLORS: Array<[string, string]> = [
+  ['Contract discussion', CONTRACT_STAGE_COLOR],
+  ['Rejected', '#CE3942'],
+  ['Draft', 'var(--crm-ui-kit-palette-background-primary)'],
 ];
 
 const themeMap = {
@@ -79,6 +94,7 @@ const meta = {
       mapping: themeMap,
     },
     backgroundColor: { control: 'color' },
+    as: { control: 'inline-radio', options: ['span', 'button'] },
     children: { control: 'text' },
   },
   args: {
@@ -120,6 +136,29 @@ export const StageColors: Story = {
   ),
 };
 
+export const TextColors: Story = {
+  parameters: {
+    controls: { exclude: /^(backgroundColor|children)$/ },
+  },
+  render: (props) => (
+    <div style={ROW_STYLE}>
+      {TEXT_COLORS.map(([name, color]) => (
+        <ColorPill key={name} {...props} backgroundColor={color}>
+          {i18n.t(name)}
+        </ColorPill>
+      ))}
+    </div>
+  ),
+};
+
+export const Button: Story = {
+  args: {
+    as: 'button',
+    backgroundColor: DEFAULT_COLOR,
+    children: i18n.t('Possible duplicate'),
+  },
+};
+
 export const Ellipsis: Story = {
   parameters: { controls: { exclude: /^(theme|backgroundColor)$/ } },
   args: { children: i18n.t('Long text that will be truncated.') },
@@ -147,7 +186,7 @@ export const ColorPillPrimaryThemeStory: Story = {
   tags: ['!dev'],
   args: {
     theme: ColorPillPrimaryTheme,
-    backgroundColor: undefined,
+    backgroundColor: DEFAULT_COLOR,
     children: i18n.t('ColorPill'),
   },
 };
@@ -156,7 +195,7 @@ export const ColorPillPrimarySmallThemeStory: Story = {
   tags: ['!dev'],
   args: {
     theme: ColorPillPrimarySmallTheme,
-    backgroundColor: undefined,
+    backgroundColor: DEFAULT_COLOR,
     children: i18n.t('ColorPill'),
   },
 };

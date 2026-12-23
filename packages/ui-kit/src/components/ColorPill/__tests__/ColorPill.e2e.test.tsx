@@ -3,12 +3,12 @@ import { expect } from '@playwright/experimental-ct-react';
 
 import { test } from '@crm-react-ui-kit-e2e/test';
 
+import { Appearance, APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 import { Platform } from '@ui-kit/lib/platform';
 
 import {
   ColorPillPrimarySmallTheme,
   ColorPillPrimaryTheme,
-  type ColorPillProps,
   type ColorPillThemeType,
 } from '..';
 
@@ -17,9 +17,9 @@ import {
   ColorPillPlaygroundItem,
   ColorPillStageColorsPlaygroundItem,
   ColorPillStretchedPlaygroundItem,
+  ColorPillTextColorsPlaygroundItem,
+  type ColorPillTestProps,
 } from './ColorPill.e2e-playground';
-
-type ColorPillTestProps = Partial<ColorPillProps>;
 
 const TEST_ID = 'color-pill';
 
@@ -37,11 +37,6 @@ const THEMES: Array<[ThemeName, ColorPillThemeType, string]> = [
   ],
 ];
 
-const RejectedStatusTheme: ColorPillThemeType = {
-  ...ColorPillPrimaryTheme,
-  '--crm-ui-kit-color-pill-color': '#FFFFFF',
-};
-
 /**
  * Values of the design; they are the same in both appearances.
  */
@@ -52,8 +47,15 @@ const HEIGHTS: Record<ThemeName, number> = {
 
 const LINE_HEIGHT = 15;
 const TEXT_OFFSET = 6;
-const THEME_BACKGROUND = 'rgb(152, 203, 255)';
-const TEXT_COLOR = 'rgb(54, 59, 68)';
+const DARK_TEXT = 'rgb(54, 59, 68)';
+const LIGHT_TEXT = 'rgb(255, 255, 255)';
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+/**
+ * A palette background: white in the default appearance, dark blue in the
+ * alternative one.
+ */
+const APPEARANCE_COLOR = 'var(--crm-ui-kit-palette-background-primary)';
 
 /**
  * Has marks above and below the line.
@@ -71,42 +73,28 @@ const FONT_STYLE = {
 const stateCases: Array<[string, ColorPillTestProps]> = [
   ['default', {}],
   ['empty', { children: '' }],
+  ['button', { as: 'button' }],
 ];
 
 /**
- * Test name, theme, props, background color and text color.
+ * Test name, background color of the prop, computed background and text color.
  */
-const colorCases: Array<
-  [string, ColorPillThemeType, ColorPillTestProps, string, string]
-> = [
+const colorCases: Array<[string, string, string | RegExp, string]> = [
+  ['light hex', '#FFCE5A', 'rgb(255, 206, 90)', DARK_TEXT],
+  ['dark hex', '#CE3942', 'rgb(206, 57, 66)', LIGHT_TEXT],
+  ['dark rgb', 'rgb(15 34 49)', 'rgb(15, 34, 49)', LIGHT_TEXT],
   [
-    'colors ColorPillPrimaryTheme',
-    ColorPillPrimaryTheme,
-    {},
-    THEME_BACKGROUND,
-    TEXT_COLOR,
+    'dark color-mix',
+    'color-mix(in srgb, #0F2231 80%, white)',
+    /**
+     * Browsers round the last digit differently.
+     */
+    /^color\(srgb 0\.247059 0\.30666\d 0\.35372\d\)$/,
+    LIGHT_TEXT,
   ],
-  [
-    'colors ColorPillPrimarySmallTheme',
-    ColorPillPrimarySmallTheme,
-    {},
-    THEME_BACKGROUND,
-    TEXT_COLOR,
-  ],
-  [
-    'status color',
-    ColorPillPrimaryTheme,
-    { backgroundColor: '#FFCE5A' },
-    'rgb(255, 206, 90)',
-    TEXT_COLOR,
-  ],
-  [
-    'text color of the theme',
-    RejectedStatusTheme,
-    { backgroundColor: '#CE3942' },
-    'rgb(206, 57, 66)',
-    'rgb(255, 255, 255)',
-  ],
+  ['semi-transparent', 'rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0.5)', DARK_TEXT],
+  ['invalid', 'CE3942', TRANSPARENT, DARK_TEXT],
+  ['empty', '', TRANSPARENT, DARK_TEXT],
 ];
 
 /**
@@ -163,6 +151,24 @@ for (const [themeName, theme, title] of THEMES) {
     }
   });
 
+  test.describe('ColorPill Button Focus', () => {
+    test(
+      themeName,
+      async ({ mount, page, appearance, expectScreenshotClippedToContent }) => {
+        await mount(
+          <ColorPillPlaygroundItem
+            appearance={appearance}
+            props={{ as: 'button' }}
+            theme={theme}
+          />
+        );
+        await page.keyboard.press('Tab');
+        await expect(page.getByTestId(TEST_ID)).toBeFocused();
+        await expectScreenshotClippedToContent();
+      }
+    );
+  });
+
   test.describe('ColorPill Stage Colors', () => {
     test(
       themeName,
@@ -196,6 +202,23 @@ for (const [themeName, theme, title] of THEMES) {
   });
 }
 
+test.describe('ColorPill Text Colors', () => {
+  test('ColorPillPrimaryTheme', async ({
+    mount,
+    appearance,
+    expectScreenshotClippedToContent,
+  }) => {
+    await mount(
+      <ColorPillTextColorsPlaygroundItem
+        appearance={appearance}
+        props={{}}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+    await expectScreenshotClippedToContent();
+  });
+});
+
 test.describe('ColorPill Stretched', () => {
   test('ColorPillPrimaryTheme', async ({
     mount,
@@ -214,13 +237,13 @@ test.describe('ColorPill Stretched', () => {
 });
 
 test.describe('ColorPill Measurements', () => {
-  for (const [name, theme, props, background, color] of colorCases) {
-    test(name, async ({ mount, page, appearance }) => {
+  for (const [name, backgroundColor, background, color] of colorCases) {
+    test(`text on ${name}`, async ({ mount, page, appearance }) => {
       await mount(
         <ColorPillPlaygroundItem
           appearance={appearance}
-          props={props}
-          theme={theme}
+          props={{ backgroundColor }}
+          theme={ColorPillPrimaryTheme}
         />
       );
 
@@ -230,6 +253,72 @@ test.describe('ColorPill Measurements', () => {
       await expect(pill.locator('span')).toHaveCSS('color', color);
     });
   }
+
+  test('text on a variable', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ backgroundColor: APPEARANCE_COLOR }}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    await expect(page.getByTestId(TEST_ID).locator('span')).toHaveCSS(
+      'color',
+      appearance === Appearance.ALTERNATIVE ? LIGHT_TEXT : DARK_TEXT
+    );
+  });
+
+  test('text after a switch of the appearance', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ backgroundColor: APPEARANCE_COLOR }}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    const isAlternative = appearance === Appearance.ALTERNATIVE;
+
+    await page.evaluate(
+      ([name, value]) => document.documentElement.setAttribute(name, value),
+      [
+        APPEARANCE_ATTRIBUTE_NAME,
+        isAlternative ? Appearance.DEFAULT : Appearance.ALTERNATIVE,
+      ]
+    );
+
+    await expect(page.getByTestId(TEST_ID).locator('span')).toHaveCSS(
+      'color',
+      isAlternative ? DARK_TEXT : LIGHT_TEXT
+    );
+  });
+
+  test('button', async ({ mount, page, appearance }) => {
+    await mount(
+      <ColorPillPlaygroundItem
+        appearance={appearance}
+        props={{ as: 'button' }}
+        theme={ColorPillPrimaryTheme}
+      />
+    );
+
+    const pill = page.getByTestId(TEST_ID);
+    const offsets = await pill.evaluate(measureGeometry);
+
+    await expect(pill).toHaveAttribute('type', 'button');
+    await expect(pill).toHaveCSS('border-top-width', '0px');
+    await expect(pill).toHaveCSS('margin-left', '0px');
+    await expect(pill).toHaveCSS('background-color', 'rgb(152, 203, 255)');
+    await expect(pill.locator('span')).toHaveCSS('color', DARK_TEXT);
+    await expect(pill.locator('span')).toHaveCSS('font-size', '13px');
+    expect(offsets.height).toBe(HEIGHTS.ColorPillPrimaryTheme);
+    expect(offsets.left).toBeCloseTo(TEXT_OFFSET, 1);
+  });
 
   for (const [themeName, theme] of THEMES) {
     test(`geometry ${themeName}`, async ({ mount, page, appearance }) => {

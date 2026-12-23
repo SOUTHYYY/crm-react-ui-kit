@@ -230,6 +230,8 @@ export default {
   'Closed - won': 'Fechado - ganho',
   'Paid': 'Pago',
   'Draft': 'Rascunho',
+  'Rejected': 'Rejeitado',
+  'Possible duplicate': 'Possível duplicado',
 
   /**
    * ScrollArea

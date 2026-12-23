@@ -1,9 +1,11 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import cx from 'classnames';
 
 import { useThemeClassName } from '@ui-kit/hooks/useThemeClassName';
 import { getPlainText } from '@ui-kit/lib/react';
-import { type CrmUiKitCSSProperties } from '@ui-kit/lib/theme';
+import { mergeRefs } from '@ui-kit/lib/utils';
+
+import { useIsDarkBackground } from './hooks/useIsDarkBackground';
 
 import { type ColorPillProps } from './ColorPill.props';
 import { type ColorPillThemeType } from './ColorPill.themes';
@@ -13,9 +15,10 @@ import s from './ColorPill.module.css';
 /**
  * Status, such as a pipeline stage, on a colored background.
  */
-export const ColorPill = forwardRef<HTMLSpanElement, ColorPillProps>(
+export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
   (props, ref) => {
     const {
+      as: Tag = 'span',
       theme,
       backgroundColor,
       children,
@@ -25,26 +28,23 @@ export const ColorPill = forwardRef<HTMLSpanElement, ColorPillProps>(
       ...rest
     } = props;
 
+    const rootRef = useRef<HTMLElement>(null);
     const themeClassName = useThemeClassName<ColorPillThemeType>(theme);
-
-    /**
-     * The color goes to `style`, not to the theme: every new theme object
-     * adds a `<style>` tag to the page, and colors come from the data.
-     */
-    const colorStyle: CrmUiKitCSSProperties | undefined = backgroundColor
-      ? { '--crm-ui-kit-color-pill-background-color': backgroundColor }
-      : undefined;
+    const isDark = useIsDarkBackground(rootRef, backgroundColor);
 
     return (
-      <span
-        ref={ref}
+      <Tag
+        ref={mergeRefs(rootRef, ref) as React.Ref<never>}
+        type={Tag === 'button' ? 'button' : undefined}
         title={title}
-        className={cx(s.color_pill, themeClassName, className)}
-        style={{ ...colorStyle, ...style }}
+        className={cx(s.color_pill, themeClassName, className, {
+          [s.light]: isDark,
+        })}
+        style={{ backgroundColor: backgroundColor || undefined, ...style }}
         {...rest}
       >
         <span className={s.label}>{children}</span>
-      </span>
+      </Tag>
     );
   }
 );

@@ -13,10 +13,23 @@
   font-style: normal;
   font-weight: var(--crm-ui-kit-color-pill-font-weight);
   line-height: var(--crm-ui-kit-color-pill-line-height);
-  color: var(--crm-ui-kit-color-pill-color);
+  color: var(--crm-ui-kit-color-pill-dark-color);
 
   border-radius: var(--crm-ui-kit-color-pill-border-radius);
-  background-color: var(--crm-ui-kit-color-pill-background-color);
+}
+
+.light {
+  color: var(--crm-ui-kit-color-pill-light-color);
+}
+
+/**
+ * Removes the look of a button of the browser.
+ */
+.color_pill:where(button) {
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
 }
 
 /**
