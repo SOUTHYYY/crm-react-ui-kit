@@ -96,6 +96,15 @@ describe('ColorPill', () => {
       expect(pill).toHaveClass('light');
     });
 
+    it('should put the prop over the shorthand after an empty key in the style', () => {
+      const pill = renderColorPill({
+        backgroundColor: '#FFFFFF',
+        style: { backgroundColor: undefined, background: 'red' },
+      });
+
+      expect(pill.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    });
+
     it('should put the prop over the shorthand background in the style', () => {
       const style = { background: 'red' };
       const { rerender } = render(
