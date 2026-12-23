@@ -91,8 +91,12 @@ export const useIsDarkBackground = (
   backgroundColor: string,
   { tag, className, style }: RootProps
 ) => {
-  const isDarkValue = isDarkBackground(backgroundColor);
-  const shouldMeasure = isDarkValue === undefined && backgroundColor !== '';
+  /**
+   * Treats a missing color as empty: JS code and server data may pass `null`.
+   */
+  const color = backgroundColor || '';
+  const isDarkValue = isDarkBackground(color);
+  const shouldMeasure = isDarkValue === undefined && color !== '';
   const [isDarkMeasured, setIsDarkMeasured] = useState(false);
 
   /**
@@ -112,8 +116,19 @@ export const useIsDarkBackground = (
 
     measure();
 
-    return subscribeToAppearance(measure);
-  }, [ref, shouldMeasure, backgroundColor, tag, className, style]);
+    /**
+     * Measures again at the end of a transition: before it the computed style
+     * holds the background of its start.
+     */
+    element.addEventListener('transitionend', measure);
+
+    const unsubscribe = subscribeToAppearance(measure);
+
+    return () => {
+      element.removeEventListener('transitionend', measure);
+      unsubscribe();
+    };
+  }, [ref, shouldMeasure, color, tag, className, style]);
 
   return isDarkValue ?? (shouldMeasure && isDarkMeasured);
 };

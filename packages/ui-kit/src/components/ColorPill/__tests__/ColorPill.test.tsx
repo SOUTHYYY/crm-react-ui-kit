@@ -1,5 +1,11 @@
 import React from 'react';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 
 import { Appearance, APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 
@@ -77,6 +83,26 @@ describe('ColorPill', () => {
 
       expect(pill.style.backgroundColor).toBe('rgb(206, 57, 66)');
     });
+
+    it.each([[null], [undefined]])(
+      'should leave the pill without a background for %s from JS data',
+      (backgroundColor) => {
+        render(
+          <ColorPill
+            theme={ColorPillPrimaryTheme}
+            backgroundColor={backgroundColor as unknown as string}
+            data-testid={TEST_ID}
+          >
+            {STATUS}
+          </ColorPill>
+        );
+
+        const pill = screen.getByTestId(TEST_ID);
+
+        expect(pill.style.backgroundColor).toBe('');
+        expect(pill).not.toHaveClass('light');
+      }
+    );
 
     it('should leave the pill without a background for an empty string', () => {
       const pill = renderColorPill({ backgroundColor: '' });
@@ -184,6 +210,19 @@ describe('ColorPill', () => {
       rerender(renderVariablePill({ style: { backgroundColor: '#0F2231' } }));
 
       expect(screen.getByTestId(TEST_ID)).toHaveClass('light');
+    });
+
+    it('should measure the background at the end of a transition', () => {
+      let variable = 'rgb(255, 255, 255)';
+
+      mockComputedStyle(() => variable);
+
+      const pill = renderColorPill({ backgroundColor: 'var(--status)' });
+
+      variable = 'rgb(15, 34, 49)';
+      fireEvent.transitionEnd(pill);
+
+      expect(pill).toHaveClass('light');
     });
 
     it('should measure the new root after a switch of the tag', async () => {
