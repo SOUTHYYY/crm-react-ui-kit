@@ -1,0 +1,7 @@
+/**
+ * Shares the width with the pipeline by the same rule as the pipeline does.
+ */
+.stage_pill_stage {
+  flex: 1 1 0;
+  max-width: max-content;
+}

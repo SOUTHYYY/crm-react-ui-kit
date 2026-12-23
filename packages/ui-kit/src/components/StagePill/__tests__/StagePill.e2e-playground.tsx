@@ -1,0 +1,176 @@
+import React from 'react';
+
+import {
+  ComponentPlayground,
+  type ComponentPlaygroundProps,
+} from '@ui-kit/tests/e2e/ComponentPlayground';
+
+import {
+  StagePill,
+  StagePillPrimaryTheme,
+  type StagePillColor,
+  type StagePillProps,
+} from '..';
+import { STAGE_PILL_COLORS } from '../StagePill.colors';
+
+export interface StagePillPlaygroundProps
+  extends Partial<Omit<StagePillProps, 'theme' | 'children'>> {
+  /**
+   * Name of the pipeline.
+   */
+  pipeline?: string;
+  /**
+   * Name of the stage.
+   */
+  stage?: string;
+  /**
+   * Color of the stage.
+   */
+  color?: StagePillColor;
+}
+
+interface StagePillParentPlaygroundProps
+  extends ComponentPlaygroundProps<StagePillPlaygroundProps> {
+  /**
+   * Style of the element around the pill.
+   */
+  parentStyle?: React.CSSProperties;
+  /**
+   * Width of the element after the pill; there is no element without it.
+   */
+  siblingWidth?: number;
+}
+
+const LONG_PIPELINE_ES = 'Incorporación y atención de clientes';
+const LONG_STAGE_PT = 'A aguardar a assinatura do contrato';
+const LONG_WORD = 'Otorrinolaringologista';
+
+/**
+ * Background of the frame under the pill, as in the examples of the design.
+ */
+const FIELD_STYLE: React.CSSProperties = {
+  padding: 8,
+  background: 'var(--crm-ui-kit-palette-background-primary-disabled)',
+};
+
+const COLORS_STYLE: React.CSSProperties = {
+  ...FIELD_STYLE,
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, max-content)',
+  gap: 8,
+};
+
+const COLUMN_STYLE: React.CSSProperties = {
+  ...FIELD_STYLE,
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: 4,
+  width: 240,
+};
+
+const OVERFLOW_CASES: StagePillPlaygroundProps[] = [
+  { pipeline: LONG_PIPELINE_ES, stage: LONG_STAGE_PT },
+  { pipeline: 'Ventas', stage: LONG_STAGE_PT, color: '#ffce5a' },
+  { pipeline: LONG_PIPELINE_ES, stage: 'Nuevo', color: '#87f2c0' },
+  {
+    pipeline: LONG_WORD,
+    stage: LONG_WORD,
+    color: '#f3beff',
+    style: { width: 90 },
+  },
+];
+
+const renderStagePill = ({
+  pipeline = 'Pipeline name',
+  stage = 'Stage name',
+  color = '#98cbff',
+  ...props
+}: StagePillPlaygroundProps) => (
+  <StagePill {...props} theme={StagePillPrimaryTheme} data-testid="stage-pill">
+    <StagePill.Pipeline>{pipeline}</StagePill.Pipeline>
+    <StagePill.Stage color={color}>{stage}</StagePill.Stage>
+  </StagePill>
+);
+
+export const StagePillPlaygroundItem = ({
+  appearance,
+  props,
+  parentStyle,
+  siblingWidth,
+}: StagePillParentPlaygroundProps) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={FIELD_STYLE}>
+        <div style={parentStyle}>
+          {renderStagePill(p)}
+          {siblingWidth !== undefined && (
+            <div style={{ flex: 'none', width: siblingWidth }} />
+          )}
+        </div>
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const StagePillColorsPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<StagePillPlaygroundProps>) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={COLORS_STYLE}>
+        {STAGE_PILL_COLORS.map((color) => (
+          <div key={color}>
+            {renderStagePill({ ...p, stage: color, color })}
+          </div>
+        ))}
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const StagePillEllipsisPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<StagePillPlaygroundProps>) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <div style={COLUMN_STYLE}>
+        {OVERFLOW_CASES.map((overflowProps, index) => (
+          <div key={index}>{renderStagePill({ ...p, ...overflowProps })}</div>
+        ))}
+      </div>
+    )}
+  </ComponentPlayground>
+);
+
+export const StagePillButtonPlaygroundItem = ({
+  appearance,
+  props,
+  onClick,
+}: ComponentPlaygroundProps<StagePillPlaygroundProps> & {
+  /**
+   * Handler of the button around the pill.
+   */
+  onClick: () => void;
+}) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => (
+      <button type="button" onClick={onClick}>
+        {renderStagePill(p)}
+      </button>
+    )}
+  </ComponentPlayground>
+);

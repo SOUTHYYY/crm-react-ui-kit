@@ -1,0 +1,42 @@
+# StagePill
+
+Shows a pipeline stage together with the name of its pipeline.
+
+```tsx
+import {
+  StagePill,
+  StagePillPrimaryTheme,
+  toStagePillColor,
+} from '@kommo-crm/crm-react-ui-kit/StagePill';
+
+<StagePill theme={StagePillPrimaryTheme}>
+  <StagePill.Pipeline>{pipeline.name}</StagePill.Pipeline>
+  <StagePill.Stage color={toStagePillColor(stage.color) ?? '#e6e8ea'}>
+    {stage.name}
+  </StagePill.Stage>
+</StagePill>;
+```
+
+| Part                 | Element            | Purpose                                                     |
+| -------------------- | ------------------ | ----------------------------------------------------------- |
+| `StagePill`          | `span`             | Frame and layout of the parts. Takes the required `theme`.  |
+| `StagePill.Pipeline` | `span`             | Name of the pipeline.                                       |
+| `StagePill.Stage`    | `span` (ColorPill) | Name of the stage on its color. Takes the required `color`. |
+
+Both parts are required, the pipeline comes first. `ref`, `className`, `style` and the rest attributes of a part go to its own element.
+
+## Color
+
+`color` accepts only `StagePillColor`, the closed set of stage colors in lower case. A color from the data is a plain string, so pass it through `toStagePillColor`: it ignores the letter case and returns `undefined` for a color outside the set. The fallback is up to the consumer.
+
+## Width
+
+The pill is as wide as its content and never wider than its parent. When two long names do not fit, they get the same width. A short name stays whole, and the long one takes the rest. Limit the width with `className` or `style` on the root.
+
+## Theming
+
+`StagePillPrimaryTheme` works in both appearances. The `--crm-ui-kit-stage-pill-pipeline-*` variables style the pipeline name, the other variables style the frame. The stage always has `ColorPillPrimarySmallTheme`.
+
+## Accessibility
+
+The pill is not interactive: it has no role and no `tabindex`. To make it a trigger, put it inside a `button` or a link. Each part shows its text in the browser tooltip. `title` replaces the tooltip, an empty `title` removes it.
