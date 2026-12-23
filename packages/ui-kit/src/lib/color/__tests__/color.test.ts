@@ -15,6 +15,7 @@ describe('parseColor', () => {
     ['rgba(0, 0, 0, 2)', [0, 0, 0, 1]],
     ['rgba(0 0 0 / 200%)', [0, 0, 0, 1]],
     ['rgb(0, 0, 5000)', [0, 0, 255, 1]],
+    ['color(srgb 1.2 0 0)', [255, 0, 0, 1]],
   ])('should read %s', (value, expected) => {
     expect(parseColor(value)).toEqual(expected);
   });

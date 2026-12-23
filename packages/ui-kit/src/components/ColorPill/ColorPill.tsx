@@ -42,10 +42,14 @@ export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
 
     const rootRef = useRef<HTMLElement>(null);
     const themeClassName = useThemeClassName<ColorPillThemeType>(theme);
-    const isDark = useIsDarkBackground(rootRef, backgroundColor, {
+    /**
+     * Background on the screen: the `style` of the consumer wins over the prop.
+     * `null` from JS code or server data counts as no color.
+     */
+    const background = style?.backgroundColor || backgroundColor || '';
+    const isDark = useIsDarkBackground(rootRef, background, {
       tag: Tag,
       className,
-      style,
     });
 
     return (
@@ -56,7 +60,7 @@ export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
         className={cx(s.color_pill, themeClassName, className, {
           [s.light]: isDark,
         })}
-        style={{ backgroundColor: backgroundColor || undefined, ...style }}
+        style={{ ...style, backgroundColor: background }}
         {...rest}
       >
         <span className={s.label}>{children}</span>

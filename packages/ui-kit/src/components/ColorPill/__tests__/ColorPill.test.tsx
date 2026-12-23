@@ -6,6 +6,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { Appearance, APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 
@@ -82,6 +83,7 @@ describe('ColorPill', () => {
       });
 
       expect(pill.style.backgroundColor).toBe('rgb(206, 57, 66)');
+      expect(pill).toHaveClass('light');
     });
 
     it.each([[null], [undefined]])(
@@ -188,6 +190,7 @@ describe('ColorPill', () => {
 
     const renderVariablePill = (props: {
       as?: 'span' | 'button';
+      className?: string;
       style?: React.CSSProperties;
     }) => (
       <ColorPill
@@ -223,6 +226,19 @@ describe('ColorPill', () => {
       fireEvent.transitionEnd(pill);
 
       expect(pill).toHaveClass('light');
+    });
+
+    it('should measure the background after a switch of the class', () => {
+      let variable = 'rgb(255, 255, 255)';
+
+      mockComputedStyle(() => variable);
+
+      const { rerender } = render(renderVariablePill({}));
+
+      variable = 'rgb(15, 34, 49)';
+      rerender(renderVariablePill({ className: 'dark' }));
+
+      expect(screen.getByTestId(TEST_ID)).toHaveClass('light');
     });
 
     it('should measure the new root after a switch of the tag', async () => {
@@ -313,20 +329,19 @@ describe('ColorPill', () => {
       expect(pill.tagName).toBe('SPAN');
     });
 
-    it('should not take the attributes of a button without as', () => {
-      render(
-        // @ts-expect-error - a span has no `disabled`
-        <ColorPill
-          theme={ColorPillPrimaryTheme}
-          backgroundColor="#FFCE5A"
-          data-testid={TEST_ID}
-          disabled
-        >
-          {STATUS}
-        </ColorPill>
-      );
+    /**
+     * Fails under `tsc`: the test checks the type only.
+     */
+    it('should forbid the attributes of a button without as', () => {
+      // @ts-expect-error - a span has no `disabled`
+      const props: ColorPillProps = {
+        theme: ColorPillPrimaryTheme,
+        backgroundColor: '#FFCE5A',
+        children: STATUS,
+        disabled: true,
+      };
 
-      expect(screen.getByTestId(TEST_ID).tagName).toBe('SPAN');
+      expect(props).toBeDefined();
     });
 
     it('should render a button of the type button', () => {
@@ -340,6 +355,15 @@ describe('ColorPill', () => {
       const pill = renderColorPill({ as: 'button', type: 'submit' });
 
       expect(pill).toHaveAttribute('type', 'submit');
+    });
+
+    it('should call the click handler of the consumer', async () => {
+      const onClick = jest.fn();
+      const pill = renderColorPill({ as: 'button', onClick });
+
+      await userEvent.click(pill);
+
+      expect(onClick).toHaveBeenCalledTimes(1);
     });
 
     it('should pass the button to the ref', () => {

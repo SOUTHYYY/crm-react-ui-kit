@@ -1,9 +1,4 @@
-import {
-  type CSSProperties,
-  type RefObject,
-  useLayoutEffect,
-  useState,
-} from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
 import { APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 import { isDarkColor, parseColor } from '@ui-kit/lib/color';
@@ -73,10 +68,6 @@ interface RootProps {
    * Classes of the consumer on the root element.
    */
   className?: string;
-  /**
-   * Style of the consumer on the root element.
-   */
-  style?: CSSProperties;
 }
 
 /**
@@ -89,19 +80,15 @@ interface RootProps {
 export const useIsDarkBackground = (
   ref: RefObject<HTMLElement>,
   backgroundColor: string,
-  { tag, className, style }: RootProps
+  { tag, className }: RootProps
 ) => {
-  /**
-   * Treats a missing color as empty: JS code and server data may pass `null`.
-   */
-  const color = backgroundColor || '';
-  const isDarkValue = isDarkBackground(color);
-  const shouldMeasure = isDarkValue === undefined && color !== '';
+  const isDarkValue = isDarkBackground(backgroundColor);
+  const shouldMeasure = isDarkValue === undefined && backgroundColor !== '';
   const [isDarkMeasured, setIsDarkMeasured] = useState(false);
 
   /**
-   * Measures again on a change of the root props: another tag replaces the
-   * element, `style` and the classes of the consumer change its background.
+   * Measures again on a change of the root: another tag replaces the element,
+   * the classes of the consumer change its background.
    */
   useLayoutEffect(() => {
     const element = ref.current;
@@ -128,7 +115,7 @@ export const useIsDarkBackground = (
       element.removeEventListener('transitionend', measure);
       unsubscribe();
     };
-  }, [ref, shouldMeasure, color, tag, className, style]);
+  }, [ref, shouldMeasure, backgroundColor, tag, className]);
 
   return isDarkValue ?? (shouldMeasure && isDarkMeasured);
 };
