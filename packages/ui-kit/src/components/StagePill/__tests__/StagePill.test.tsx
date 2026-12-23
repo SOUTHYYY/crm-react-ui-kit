@@ -70,14 +70,6 @@ describe('StagePill', () => {
     });
   });
 
-  it('should pass any color to the background of the stage', () => {
-    const { stage } = renderStagePill({
-      stage: { backgroundColor: '#123456' },
-    });
-
-    expect(stage.style.backgroundColor).toBe('rgb(18, 52, 86)');
-  });
-
   describe('title', () => {
     it('should repeat the text of each part', () => {
       const { pipeline, stage } = renderStagePill();

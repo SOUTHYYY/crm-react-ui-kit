@@ -26,7 +26,7 @@ Both parts are required, the pipeline comes first. `ref`, `className`, `style` a
 
 ## Color
 
-`backgroundColor` takes any CSS color, so the stage color from the data is passed as it is. ColorPill chooses the text color by the background: light on a dark color, dark on the rest. A color outside sRGB, such as `oklch()` or `lab()`, always gets the dark text.
+`backgroundColor` takes any CSS color, so the stage color from the data is passed as it is. ColorPill chooses the text color by the background: light on a dark color, dark on the rest. A semi-transparent color and a color outside sRGB, such as `oklch()` or `lab()`, always get the dark text.
 
 Pass a fallback for a stage without a color. An empty string and `transparent` leave the stage without a background, and its dark text cannot be read in the alternative appearance.
 
@@ -44,4 +44,4 @@ A grid inside the root splits the width, and the parts have no width rules. Colo
 
 ## Accessibility
 
-The pill is not interactive: it has no role and no `tabindex`. To make it a trigger, put it inside a `button` or a link. Each part shows its text in the browser tooltip. `title` replaces the tooltip, an empty `title` removes it.
+The pill is not interactive: it has no role and no `tabindex`. To make it a trigger, put it inside a `button` or a link. Each part shows its text in the browser tooltip, a part with an element inside has none. `title` replaces the tooltip, an empty `title` removes it.
