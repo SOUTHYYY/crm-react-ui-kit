@@ -43,6 +43,10 @@ interface StagePillParentPlaygroundProps
    * Width of the element after the pill; there is no element without it.
    */
   siblingWidth?: number;
+  /**
+   * Text next to the parent of the pill; there is no element without it.
+   */
+  neighborText?: string;
 }
 
 const LONG_PIPELINE_ES = 'Incorporación y atención de clientes';
@@ -102,6 +106,7 @@ export const StagePillPlaygroundItem = ({
   fieldStyle,
   parentStyle,
   siblingWidth,
+  neighborText,
 }: StagePillParentPlaygroundProps) => (
   <ComponentPlayground<StagePillPlaygroundProps>
     appearance={appearance}
@@ -115,6 +120,9 @@ export const StagePillPlaygroundItem = ({
             <div style={{ flex: 'none', width: siblingWidth }} />
           )}
         </div>
+        {neighborText !== undefined && (
+          <div style={{ display: 'table-cell' }}>{neighborText}</div>
+        )}
       </div>
     )}
   </ComponentPlayground>

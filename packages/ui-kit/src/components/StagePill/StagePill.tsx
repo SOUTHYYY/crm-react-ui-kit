@@ -13,7 +13,7 @@ import s from './StagePill.module.css';
 type El = HTMLSpanElement;
 
 const StagePillRoot = forwardRef<El, StagePillProps>((props, ref) => {
-  const { theme, className, ...rest } = props;
+  const { theme, className, children, ...rest } = props;
 
   const themeClassName = useThemeClassName<StagePillThemeType>(theme);
 
@@ -22,7 +22,9 @@ const StagePillRoot = forwardRef<El, StagePillProps>((props, ref) => {
       {...rest}
       ref={ref}
       className={cx(s.stage_pill, themeClassName, className)}
-    />
+    >
+      <span className={s.stage_pill_content}>{children}</span>
+    </span>
   );
 });
 

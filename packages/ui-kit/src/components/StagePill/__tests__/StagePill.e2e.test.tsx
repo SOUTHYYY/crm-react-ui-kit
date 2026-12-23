@@ -19,6 +19,9 @@ const TEST_ID = 'stage-pill';
 const LONG_PIPELINE = 'Incorporación y atención de clientes';
 const LONG_STAGE = 'A aguardar a assinatura do contrato';
 
+const LONG_NEIGHBOR =
+  'A long comment that takes several lines when the row has no room for it';
+
 /**
  * Values of the design.
  */
@@ -58,6 +61,7 @@ const narrowCases: Array<
 > = [
   ['block parent', { width: 240 }, undefined],
   ['flex row', { display: 'flex', width: 240 }, undefined],
+  ['grid', { display: 'grid', width: 240 }, undefined],
   ['table cell', { display: 'table-cell', maxWidth: 240 }, undefined],
   ['parent with a scroll', { width: 240, overflowX: 'auto' }, undefined],
   ['width of the consumer', { width: 600 }, { maxWidth: 240 }],
@@ -69,7 +73,7 @@ const narrowCases: Array<
  * has another width until the font is ready.
  */
 const measure = async (pill: Element) => {
-  const [pipeline, stage] = Array.from(pill.children);
+  const [pipeline, stage] = Array.from(pill.firstElementChild!.children);
   const stageLabel = stage.firstElementChild!;
 
   pill.getBoundingClientRect();
@@ -166,7 +170,7 @@ test.describe('StagePill Measurements', () => {
 
     const pill = page.getByTestId(TEST_ID);
     const pipeline = pill.getByText('Pipeline name');
-    const stage = pill.locator('> span').nth(1);
+    const stage = pill.locator('> span > span').nth(1);
     const expected = COLORS[appearance];
 
     await expect(pill).toHaveCSS('background-color', expected.background);
@@ -226,25 +230,32 @@ test.describe('StagePill Measurements', () => {
     });
   }
 
-  test('equal split in parent as wide as its content', async ({
-    mount,
-    page,
-    appearance,
-  }) => {
-    await mount(
-      <StagePillPlaygroundItem
-        appearance={appearance}
-        fieldStyle={{ boxSizing: 'content-box', width: 240 }}
-        parentStyle={{ width: 'fit-content' }}
-        props={{ pipeline: LONG_PIPELINE, stage: LONG_STAGE }}
-      />
-    );
+  for (const [name, display] of [
+    ['table', 'table'],
+    ['flex row', 'flex'],
+  ]) {
+    test(`whole names next to a long text in ${name}`, async ({
+      mount,
+      page,
+      appearance,
+    }) => {
+      await mount(
+        <StagePillPlaygroundItem
+          appearance={appearance}
+          fieldStyle={{ display, width: 300 }}
+          parentStyle={{ display: 'table-cell' }}
+          neighborText={LONG_NEIGHBOR}
+          props={{ pipeline: 'Ventas', stage: 'Nuevo' }}
+        />
+      );
 
-    const result = await page.getByTestId(TEST_ID).evaluate(measure);
-
-    expect(result).toMatchObject({ width: 240, hasParentScroll: false });
-    expect(result.pipelineWidth).toBeCloseTo(103.5, 1);
-  });
+      expect(await page.getByTestId(TEST_ID).evaluate(measure)).toMatchObject({
+        isPipelineTrimmed: false,
+        isStageTrimmed: false,
+        isInside: true,
+      });
+    });
+  }
 
   test('equal split next to a sibling', async ({ mount, page, appearance }) => {
     await mount(
