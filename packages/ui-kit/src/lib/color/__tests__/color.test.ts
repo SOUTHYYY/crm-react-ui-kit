@@ -23,6 +23,8 @@ describe('parseColor', () => {
     ['a name', 'navy'],
     ['hsl()', 'hsl(210 60% 20%)'],
     ['percentages of rgb()', 'rgb(10%, 20%, 30%)'],
+    ['one number in rgb()', 'rgb(255)'],
+    ['two numbers in rgb()', 'rgb(10 20)'],
     ['an empty string', ''],
   ])('should return null for %s', (_, value) => {
     expect(parseColor(value)).toBeNull();
@@ -40,10 +42,8 @@ describe('isDarkColor', () => {
     expect(isDarkColor(parseColor(hex)!)).toBe(expected);
   });
 
-  it('should take the limit of the CRM, 0.5 by default', () => {
-    const gray = parseColor('#808080')!;
-
-    expect(isDarkColor(gray)).toBe(false);
-    expect(isDarkColor(gray, 0.6)).toBe(true);
+  it('should take the limit of the CRM, 0.5', () => {
+    expect(isDarkColor(parseColor('#808080')!)).toBe(false);
+    expect(isDarkColor(parseColor('#7F7F7F')!)).toBe(true);
   });
 });

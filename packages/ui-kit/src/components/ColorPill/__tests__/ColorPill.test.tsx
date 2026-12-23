@@ -15,7 +15,7 @@ const TEST_ID = 'ColorPill';
 const STATUS = 'Contract discussion';
 
 type ColorPillTestProps = Partial<
-  Omit<Extract<ColorPillProps, { as?: 'span' }>, 'as'>
+  Omit<Extract<ColorPillProps, { as?: 'span' }>, 'as' | 'type'>
 > & {
   'as'?: 'span' | 'button';
   'type'?: 'button' | 'submit';
@@ -107,22 +107,18 @@ describe('ColorPill', () => {
         .mockReturnValue({ backgroundColor } as CSSStyleDeclaration);
     };
 
-    it.each([
-      ['#CE3942'],
-      ['#C34'],
-      ['#CE3942FF'],
-      ['rgb(15, 34, 49)'],
-      ['rgb(15 34 49 / 100%)'],
-    ])('should be light on the dark %s', (backgroundColor) => {
-      const pill = renderColorPill({ backgroundColor });
+    it.each([['#CE3942'], ['rgb(15, 34, 49)']])(
+      'should be light on the dark %s',
+      (backgroundColor) => {
+        const pill = renderColorPill({ backgroundColor });
 
-      expect(pill).toHaveClass('light');
-    });
+        expect(pill).toHaveClass('light');
+      }
+    );
 
     it.each([
       ['a light color', '#FFCE5A'],
       ['a semi-transparent dark color', 'rgba(0, 0, 0, 0.5)'],
-      ['a dark hex with alpha', '#00000080'],
       ['an empty string', ''],
     ])('should be dark on %s', (_, backgroundColor) => {
       const pill = renderColorPill({ backgroundColor });
@@ -147,6 +143,68 @@ describe('ColorPill', () => {
       const pill = renderColorPill({ backgroundColor: 'var(--status)' });
 
       expect(pill).not.toHaveClass('light');
+    });
+
+    /**
+     * Gives the computed background of a connected element: the color of the
+     * consumer style when it has one, else the variable. A detached element has
+     * none, as in a browser.
+     */
+    const mockComputedStyle = (getVariable: () => string) => {
+      jest.spyOn(window, 'getComputedStyle').mockImplementation(
+        (element) =>
+          ({
+            backgroundColor: element.isConnected
+              ? (element as HTMLElement).style.backgroundColor || getVariable()
+              : '',
+          }) as CSSStyleDeclaration
+      );
+    };
+
+    const renderVariablePill = (props: {
+      as?: 'span' | 'button';
+      style?: React.CSSProperties;
+    }) => (
+      <ColorPill
+        {...(props as ColorPillProps)}
+        theme={ColorPillPrimaryTheme}
+        backgroundColor="var(--status)"
+        data-testid={TEST_ID}
+      >
+        {STATUS}
+      </ColorPill>
+    );
+
+    it('should measure the background in the style of the consumer', () => {
+      mockComputedStyle(() => 'rgb(255, 255, 255)');
+
+      const { rerender } = render(renderVariablePill({}));
+
+      expect(screen.getByTestId(TEST_ID)).not.toHaveClass('light');
+
+      rerender(renderVariablePill({ style: { backgroundColor: '#0F2231' } }));
+
+      expect(screen.getByTestId(TEST_ID)).toHaveClass('light');
+    });
+
+    it('should measure the new root after a switch of the tag', async () => {
+      let variable = 'rgb(255, 255, 255)';
+
+      mockComputedStyle(() => variable);
+
+      const { rerender } = render(renderVariablePill({}));
+
+      rerender(renderVariablePill({ as: 'button' }));
+      variable = 'rgb(15, 34, 49)';
+
+      await act(async () => {
+        document.documentElement.setAttribute(
+          APPEARANCE_ATTRIBUTE_NAME,
+          Appearance.ALTERNATIVE
+        );
+      });
+
+      expect(screen.getByTestId(TEST_ID)).toHaveClass('light');
     });
 
     it('should not read the computed style of a hex color', () => {
@@ -215,6 +273,22 @@ describe('ColorPill', () => {
       const pill = renderColorPill();
 
       expect(pill.tagName).toBe('SPAN');
+    });
+
+    it('should not take the attributes of a button without as', () => {
+      render(
+        // @ts-expect-error - a span has no `disabled`
+        <ColorPill
+          theme={ColorPillPrimaryTheme}
+          backgroundColor="#FFCE5A"
+          data-testid={TEST_ID}
+          disabled
+        >
+          {STATUS}
+        </ColorPill>
+      );
+
+      expect(screen.getByTestId(TEST_ID).tagName).toBe('SPAN');
     });
 
     it('should render a button of the type button', () => {

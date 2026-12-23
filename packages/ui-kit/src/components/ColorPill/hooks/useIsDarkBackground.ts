@@ -1,4 +1,9 @@
-import { type RefObject, useLayoutEffect, useState } from 'react';
+import {
+  type CSSProperties,
+  type RefObject,
+  useLayoutEffect,
+  useState,
+} from 'react';
 
 import { APPEARANCE_ATTRIBUTE_NAME } from '@ui-kit/lib/appearance';
 import { isDarkColor, parseColor } from '@ui-kit/lib/color';
@@ -53,6 +58,28 @@ const subscribeToAppearance = (listener: () => void) => {
 };
 
 /**
+ * Checks the computed background of the element, as the browser resolved
+ * `var()`, `color-mix()`, the `style` and the classes of the consumer.
+ */
+const isDarkComputedBackground = (element: HTMLElement) =>
+  isDarkBackground(getComputedStyle(element).backgroundColor) ?? false;
+
+interface RootProps {
+  /**
+   * Tag of the root element.
+   */
+  tag: string;
+  /**
+   * Classes of the consumer on the root element.
+   */
+  className?: string;
+  /**
+   * Style of the consumer on the root element.
+   */
+  style?: CSSProperties;
+}
+
+/**
  * Returns `true` when the background needs the light text.
  *
  * A hex or `rgb()` color is checked during render. Any other value, such as
@@ -61,12 +88,17 @@ const subscribeToAppearance = (listener: () => void) => {
  */
 export const useIsDarkBackground = (
   ref: RefObject<HTMLElement>,
-  backgroundColor: string
+  backgroundColor: string,
+  { tag, className, style }: RootProps
 ) => {
   const isDarkValue = isDarkBackground(backgroundColor);
   const shouldMeasure = isDarkValue === undefined && backgroundColor !== '';
   const [isDarkMeasured, setIsDarkMeasured] = useState(false);
 
+  /**
+   * Measures again on a change of the root props: another tag replaces the
+   * element, `style` and the classes of the consumer change its background.
+   */
   useLayoutEffect(() => {
     const element = ref.current;
 
@@ -75,15 +107,13 @@ export const useIsDarkBackground = (
     }
 
     const measure = () => {
-      const { backgroundColor: computed } = getComputedStyle(element);
-
-      setIsDarkMeasured(isDarkBackground(computed) ?? false);
+      setIsDarkMeasured(isDarkComputedBackground(element));
     };
 
     measure();
 
     return subscribeToAppearance(measure);
-  }, [ref, shouldMeasure, backgroundColor]);
+  }, [ref, shouldMeasure, backgroundColor, tag, className, style]);
 
   return isDarkValue ?? (shouldMeasure && isDarkMeasured);
 };

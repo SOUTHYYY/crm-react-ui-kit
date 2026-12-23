@@ -42,7 +42,11 @@ export const ColorPill = forwardRef<HTMLElement, ColorPillProps>(
 
     const rootRef = useRef<HTMLElement>(null);
     const themeClassName = useThemeClassName<ColorPillThemeType>(theme);
-    const isDark = useIsDarkBackground(rootRef, backgroundColor);
+    const isDark = useIsDarkBackground(rootRef, backgroundColor, {
+      tag: Tag,
+      className,
+      style,
+    });
 
     return (
       <Tag

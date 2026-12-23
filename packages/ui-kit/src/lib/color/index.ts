@@ -12,8 +12,13 @@ const NUMBER = '(\\d*\\.?\\d+(?:e[+-]?\\d+)?)';
  */
 const ALPHA = `(?:\\s*[,/]\\s*${NUMBER}(%)?)?`;
 
+/**
+ * Channels are split by commas or by spaces.
+ */
+const SEPARATOR = '(?:\\s*,\\s*|\\s+)';
+
 const RGB_PATTERN = new RegExp(
-  `^rgba?\\(\\s*${NUMBER}\\s*,?\\s*${NUMBER}\\s*,?\\s*${NUMBER}${ALPHA}\\s*\\)$`,
+  `^rgba?\\(\\s*${NUMBER}${SEPARATOR}${NUMBER}${SEPARATOR}${NUMBER}${ALPHA}\\s*\\)$`,
   'i'
 );
 
@@ -83,7 +88,8 @@ export const parseColor = (value: string): RgbaColor | null => {
 
 /**
  * Checks that a color is dark by its brightness, the rule of `isDarkColor` in
- * the CRM: the weights 299, 587 and 114 of the red, green and blue channels.
+ * the CRM: the weights 299, 587 and 114 of the red, green and blue channels
+ * and the limit 0.5.
  */
-export const isDarkColor = ([r, g, b]: RgbaColor, limit = 0.5) =>
-  (r * 299 + g * 587 + b * 114) / 255000 < limit;
+export const isDarkColor = ([r, g, b]: RgbaColor) =>
+  (r * 299 + g * 587 + b * 114) / 255000 < 0.5;

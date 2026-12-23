@@ -23,8 +23,24 @@ interface ColorPillOwnProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Attributes of a button that a span does not have, such as `disabled` and
+ * `type`. The span props forbid them: without `as` the union would accept them
+ * and put them on the span.
+ */
+type ButtonOnlyAttributes = Partial<
+  Record<
+    Exclude<
+      keyof React.ButtonHTMLAttributes<HTMLButtonElement>,
+      keyof React.HTMLAttributes<HTMLSpanElement>
+    >,
+    never
+  >
+>;
+
 interface ColorPillSpanProps
   extends ColorPillOwnProps,
+    ButtonOnlyAttributes,
     Omit<
       React.ComponentPropsWithoutRef<'span'>,
       keyof ColorPillOwnProps | 'color'

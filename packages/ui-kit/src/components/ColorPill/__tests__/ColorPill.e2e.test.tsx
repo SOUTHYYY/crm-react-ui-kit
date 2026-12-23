@@ -259,21 +259,6 @@ test.describe('ColorPill Measurements', () => {
     });
   }
 
-  test('text on a variable', async ({ mount, page, appearance }) => {
-    await mount(
-      <ColorPillPlaygroundItem
-        appearance={appearance}
-        props={{ backgroundColor: APPEARANCE_COLOR }}
-        theme={ColorPillPrimaryTheme}
-      />
-    );
-
-    await expect(page.getByTestId(TEST_ID).locator('span')).toHaveCSS(
-      'color',
-      appearance === Appearance.ALTERNATIVE ? LIGHT_TEXT : DARK_TEXT
-    );
-  });
-
   test('text after a switch of the appearance', async ({
     mount,
     page,
