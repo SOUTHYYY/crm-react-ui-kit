@@ -162,6 +162,11 @@ for (const [themeName, theme, title] of THEMES) {
             theme={theme}
           />
         );
+        /**
+         * The click gives the page focus: without it WebKit may skip the first
+         * Tab.
+         */
+        await page.mouse.click(1, 1);
         await page.keyboard.press('Tab');
         await expect(page.getByTestId(TEST_ID)).toBeFocused();
         await expectScreenshotClippedToContent();
