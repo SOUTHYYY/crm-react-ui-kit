@@ -22,25 +22,28 @@
   display: none;
 }
 
-/**
- * The parts share the width equally. `max-content` of the column stops a short
- * name at its own width, and the other part gets the rest. The parts have no
- * width rules of their own: on the stage they would depend on the order of the
- * ColorPill stylesheet.
- *
- * `max-content` of the width keeps the names whole next to a long text in
- * a table or a flex row: the columns alone allow the pill to shrink to zero.
- *
- * `flex` is set against a rule of the page for `span` or `*`: without the
- * shrinking the stage sticks out of a narrow pill.
- */
 .stage_pill_content {
+  /**
+   * Set against a rule of the page for `span` or `*`: without the shrinking
+   * the stage sticks out of a narrow pill.
+   */
   flex: 0 1 auto;
   display: grid;
   grid-auto-flow: column;
+
+  /**
+   * Long names share the width equally, a short one keeps its own. Relies on
+   * `min-width: 0` of ColorPill: without it the stage does not shrink. The
+   * parts have no width rules: the ColorPill stylesheet can load after them.
+   */
   grid-auto-columns: minmax(auto, max-content);
   align-items: center;
   gap: var(--crm-ui-kit-stage-pill-gap);
+
+  /**
+   * Keeps the names whole next to a long text in a table or a flex row: the
+   * columns alone allow the pill to shrink to zero.
+   */
   width: max-content;
   min-width: 0;
 }
