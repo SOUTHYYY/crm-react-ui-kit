@@ -39,7 +39,13 @@ const COLORS = {
   },
 };
 
-const STAGE_TEXT_COLOR = 'rgb(54, 59, 68)';
+/**
+ * Test name, color of the stage, its computed background and text color.
+ */
+const stageColorCases = [
+  ['light', '#ffce5a', 'rgb(255, 206, 90)', 'rgb(54, 59, 68)'],
+  ['dark', '#ce3942', 'rgb(206, 57, 66)', 'rgb(255, 255, 255)'],
+];
 
 /**
  * Horizontal paddings of the stage; the text of the parts shares the width.
@@ -162,24 +168,35 @@ test.describe('StagePill Primary', () => {
 
 test.describe('StagePill Measurements', () => {
   test('colors', async ({ mount, page, appearance }) => {
-    await mount(
-      <StagePillPlaygroundItem
-        appearance={appearance}
-        props={{ color: '#ffce5a' }}
-      />
-    );
+    await mount(<StagePillPlaygroundItem appearance={appearance} props={{}} />);
 
     const pill = page.getByTestId(TEST_ID);
     const pipeline = pill.getByText('Pipeline name');
-    const stage = pill.locator('> span > span').nth(1);
     const expected = COLORS[appearance];
 
     await expect(pill).toHaveCSS('background-color', expected.background);
     await expect(pill).toHaveCSS('border-top-color', expected.border);
     await expect(pipeline).toHaveCSS('color', expected.pipeline);
-    await expect(stage).toHaveCSS('background-color', 'rgb(255, 206, 90)');
-    await expect(stage).toHaveCSS('color', STAGE_TEXT_COLOR);
   });
+
+  for (const [name, stageColor, background, text] of stageColorCases) {
+    test(`${name} stage color`, async ({ mount, page, appearance }) => {
+      await mount(
+        <StagePillPlaygroundItem
+          appearance={appearance}
+          props={{ stageColor }}
+        />
+      );
+
+      const label = page.getByTestId(TEST_ID).getByText('Stage name');
+
+      await expect(label).toHaveCSS('color', text);
+      await expect(label.locator('..')).toHaveCSS(
+        'background-color',
+        background
+      );
+    });
+  }
 
   test('geometry', async ({ mount, page, appearance }) => {
     await mount(<StagePillPlaygroundItem appearance={appearance} props={{}} />);

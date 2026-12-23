@@ -6,28 +6,29 @@ Shows a pipeline stage together with the name of its pipeline.
 import {
   StagePill,
   StagePillPrimaryTheme,
-  toStagePillColor,
 } from '@kommo-crm/crm-react-ui-kit/StagePill';
 
 <StagePill theme={StagePillPrimaryTheme}>
   <StagePill.Pipeline>{pipeline.name}</StagePill.Pipeline>
-  <StagePill.Stage color={toStagePillColor(stage.color) ?? '#e6e8ea'}>
+  <StagePill.Stage backgroundColor={stage.color || '#e6e8ea'}>
     {stage.name}
   </StagePill.Stage>
 </StagePill>;
 ```
 
-| Part                 | Element            | Purpose                                                     |
-| -------------------- | ------------------ | ----------------------------------------------------------- |
-| `StagePill`          | `span`             | Frame and layout of the parts. Takes the required `theme`.  |
-| `StagePill.Pipeline` | `span`             | Name of the pipeline.                                       |
-| `StagePill.Stage`    | `span` (ColorPill) | Name of the stage on its color. Takes the required `color`. |
+| Part                 | Element            | Purpose                                                               |
+| -------------------- | ------------------ | --------------------------------------------------------------------- |
+| `StagePill`          | `span`             | Frame and layout of the parts. Takes the required `theme`.            |
+| `StagePill.Pipeline` | `span`             | Name of the pipeline.                                                 |
+| `StagePill.Stage`    | `span` (ColorPill) | Name of the stage on its color. Takes the required `backgroundColor`. |
 
 Both parts are required, the pipeline comes first. `ref`, `className`, `style` and the rest attributes of a part go to its own element.
 
 ## Color
 
-`color` accepts only `StagePillColor`, the closed set of stage colors in lower case. A color from the data is a plain string, so pass it through `toStagePillColor`: it ignores the letter case and returns `undefined` for a color outside the set. The fallback is up to the consumer.
+`backgroundColor` takes any CSS color, so the stage color from the data is passed as it is. ColorPill chooses the text color by the background: light on a dark color, dark on the rest.
+
+Pass a fallback for a stage without a color. An empty string and `transparent` leave the stage without a background, and its dark text cannot be read in the alternative appearance.
 
 ## Width
 

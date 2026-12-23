@@ -5,13 +5,7 @@ import { CanvasCentered } from '@storybook-utils/constants';
 
 import { i18n } from '@i18n';
 
-import {
-  StagePill,
-  StagePillPrimaryTheme,
-  type StagePillColor,
-  type StagePillProps,
-} from '..';
-import { STAGE_PILL_COLORS } from '../StagePill.colors';
+import { StagePill, StagePillPrimaryTheme, type StagePillProps } from '..';
 
 interface StoryArgs extends StagePillProps {
   /**
@@ -25,10 +19,49 @@ interface StoryArgs extends StagePillProps {
   /**
    * Color of `StagePill.Stage`.
    */
-  stageColor: StagePillColor;
+  stageColor: string;
 }
 
-const CONTRACT_STAGE_COLOR: StagePillColor = '#ffce5a';
+const CONTRACT_STAGE_COLOR = '#ffce5a';
+
+/**
+ * Known stage colors: presets of the control, any other color works too.
+ */
+const STAGE_COLORS = [
+  '#c1c1c1',
+  '#fffeb2',
+  '#fffd7f',
+  '#fff000',
+  '#ffeab2',
+  '#ffdc7f',
+  '#ffce5a',
+  '#ffdbdb',
+  '#ffc8c8',
+  '#ff8f92',
+  '#d6eaff',
+  '#c1e0ff',
+  '#98cbff',
+  '#ebffb1',
+  '#deff81',
+  '#87f2c0',
+  '#f9deff',
+  '#f3beff',
+  '#ccc8f9',
+  '#eb93ff',
+  '#f2f3f4',
+  '#e6e8ea',
+  /**
+   * Closed stages: won and lost.
+   */
+  '#ccff66',
+  '#d5d8db',
+  /**
+   * Stages that a new pipeline starts with.
+   */
+  '#99ccff',
+  '#ffff99',
+  '#ffcc66',
+];
 
 const LONG_PIPELINE = 'Customer onboarding and support';
 const LONG_STAGE = 'Waiting for the contract to be signed';
@@ -44,7 +77,7 @@ function App() {
   return (
     <StagePill theme={StagePillPrimaryTheme}>
       <StagePill.Pipeline>${i18n.t('Sales')}</StagePill.Pipeline>
-      <StagePill.Stage color="${CONTRACT_STAGE_COLOR}">
+      <StagePill.Stage backgroundColor="${CONTRACT_STAGE_COLOR}">
         ${i18n.t('Contract discussion')}
       </StagePill.Stage>
     </StagePill>
@@ -79,7 +112,7 @@ const renderStagePill = ({
 }: StoryArgs) => (
   <StagePill {...props}>
     <StagePill.Pipeline>{pipeline}</StagePill.Pipeline>
-    <StagePill.Stage color={stageColor}>{stage}</StagePill.Stage>
+    <StagePill.Stage backgroundColor={stageColor}>{stage}</StagePill.Stage>
   </StagePill>
 );
 
@@ -101,7 +134,7 @@ const meta = {
     children: { control: false },
     pipeline: { control: 'text' },
     stage: { control: 'text' },
-    stageColor: { control: 'select', options: STAGE_PILL_COLORS },
+    stageColor: { control: { type: 'color', presetColors: STAGE_COLORS } },
   },
   args: {
     theme: StagePillPrimaryTheme,
@@ -122,7 +155,7 @@ export const StageColors: Story = {
   parameters: { controls: { exclude: /^(stage|stageColor|children)$/ } },
   render: (args) => (
     <div style={COLORS_STYLE}>
-      {STAGE_PILL_COLORS.map((color) => (
+      {STAGE_COLORS.map((color) => (
         <div key={color}>
           {renderStagePill({ ...args, stage: color, stageColor: color })}
         </div>

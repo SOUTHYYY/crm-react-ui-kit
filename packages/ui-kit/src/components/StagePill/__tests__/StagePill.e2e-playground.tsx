@@ -5,13 +5,7 @@ import {
   type ComponentPlaygroundProps,
 } from '@ui-kit/tests/e2e/ComponentPlayground';
 
-import {
-  StagePill,
-  StagePillPrimaryTheme,
-  type StagePillColor,
-  type StagePillProps,
-} from '..';
-import { STAGE_PILL_COLORS } from '../StagePill.colors';
+import { StagePill, StagePillPrimaryTheme, type StagePillProps } from '..';
 
 export interface StagePillPlaygroundProps
   extends Partial<Omit<StagePillProps, 'theme' | 'children'>> {
@@ -26,7 +20,7 @@ export interface StagePillPlaygroundProps
   /**
    * Color of the stage.
    */
-  color?: StagePillColor;
+  stageColor?: string;
 }
 
 interface StagePillParentPlaygroundProps
@@ -49,6 +43,11 @@ interface StagePillParentPlaygroundProps
   neighborText?: string;
 }
 
+/**
+ * Background of the stage: a light one and a dark one.
+ */
+const STAGE_COLORS = ['#ffce5a', '#ce3942'];
+
 const LONG_PIPELINE_ES = 'Incorporación y atención de clientes';
 const LONG_STAGE_PT = 'A aguardar a assinatura do contrato';
 const LONG_WORD = 'Otorrinolaringologista';
@@ -64,7 +63,7 @@ const FIELD_STYLE: React.CSSProperties = {
 const COLORS_STYLE: React.CSSProperties = {
   ...FIELD_STYLE,
   display: 'grid',
-  gridTemplateColumns: 'repeat(3, max-content)',
+  justifyItems: 'start',
   gap: 8,
 };
 
@@ -78,12 +77,12 @@ const COLUMN_STYLE: React.CSSProperties = {
 
 const OVERFLOW_CASES: StagePillPlaygroundProps[] = [
   { pipeline: LONG_PIPELINE_ES, stage: LONG_STAGE_PT },
-  { pipeline: 'Ventas', stage: LONG_STAGE_PT, color: '#ffce5a' },
-  { pipeline: LONG_PIPELINE_ES, stage: 'Nuevo', color: '#87f2c0' },
+  { pipeline: 'Ventas', stage: LONG_STAGE_PT, stageColor: '#ffce5a' },
+  { pipeline: LONG_PIPELINE_ES, stage: 'Nuevo', stageColor: '#87f2c0' },
   {
     pipeline: LONG_WORD,
     stage: LONG_WORD,
-    color: '#f3beff',
+    stageColor: '#f3beff',
     style: { width: 60 },
   },
 ];
@@ -91,12 +90,12 @@ const OVERFLOW_CASES: StagePillPlaygroundProps[] = [
 const renderStagePill = ({
   pipeline = 'Pipeline name',
   stage = 'Stage name',
-  color = '#98cbff',
+  stageColor = '#98cbff',
   ...props
 }: StagePillPlaygroundProps) => (
   <StagePill {...props} theme={StagePillPrimaryTheme} data-testid="stage-pill">
     <StagePill.Pipeline>{pipeline}</StagePill.Pipeline>
-    <StagePill.Stage color={color}>{stage}</StagePill.Stage>
+    <StagePill.Stage backgroundColor={stageColor}>{stage}</StagePill.Stage>
   </StagePill>
 );
 
@@ -138,10 +137,8 @@ export const StagePillColorsPlaygroundItem = ({
   >
     {(p) => (
       <div style={COLORS_STYLE}>
-        {STAGE_PILL_COLORS.map((color) => (
-          <div key={color}>
-            {renderStagePill({ ...p, stage: color, color })}
-          </div>
+        {STAGE_COLORS.map((stageColor) => (
+          <div key={stageColor}>{renderStagePill({ ...p, stageColor })}</div>
         ))}
       </div>
     )}

@@ -3,20 +3,13 @@ import { render, screen } from '@testing-library/react';
 
 import { itFollowsComponentContract } from '@ui-kit/tests/unit/itFollowsComponentContract';
 
-import {
-  StagePill,
-  StagePillPrimaryTheme,
-  type StagePillStageProps,
-  toStagePillColor,
-} from '..';
+import { StagePill, StagePillPrimaryTheme } from '..';
 
 import '@testing-library/jest-dom';
 
 const PIPELINE = 'Sales';
 const STAGE = 'Contract discussion';
 const COLOR = '#ffce5a';
-
-const BACKGROUND_VARIABLE = '--crm-ui-kit-color-pill-background-color';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <StagePill theme={StagePillPrimaryTheme}>{children}</StagePill>
@@ -34,7 +27,7 @@ const renderStagePill = ({
       <StagePill.Pipeline data-testid="pipeline" {...pipeline}>
         {pipeline.children ?? PIPELINE}
       </StagePill.Pipeline>
-      <StagePill.Stage data-testid="stage" color={COLOR} {...stage}>
+      <StagePill.Stage data-testid="stage" backgroundColor={COLOR} {...stage}>
         {stage.children ?? STAGE}
       </StagePill.Stage>
     </StagePill>
@@ -63,7 +56,7 @@ describe('StagePill', () => {
   itFollowsComponentContract({
     component: StagePill.Stage,
     displayName: 'StagePill.Stage',
-    props: { color: COLOR, children: STAGE },
+    props: { backgroundColor: COLOR, children: STAGE },
     wrapper,
   });
 
@@ -77,22 +70,12 @@ describe('StagePill', () => {
     });
   });
 
-  describe('color', () => {
-    it('should become the background of the stage', () => {
-      const { stage } = renderStagePill({ stage: { color: '#87f2c0' } });
-
-      expect(stage.style.getPropertyValue(BACKGROUND_VARIABLE)).toBe('#87f2c0');
-      expect(stage).not.toHaveAttribute('color');
+  it('should pass any color to the background of the stage', () => {
+    const { stage } = renderStagePill({
+      stage: { backgroundColor: '#123456' },
     });
 
-    it('should accept only the stage colors', () => {
-      const props: StagePillStageProps = {
-        // @ts-expect-error A color outside the set
-        color: '#123456',
-      };
-
-      expect(toStagePillColor(props.color)).toBeUndefined();
-    });
+    expect(stage.style.backgroundColor).toBe('rgb(18, 52, 86)');
   });
 
   describe('title', () => {
@@ -123,18 +106,5 @@ describe('StagePill', () => {
 
       expect(pipeline).not.toHaveAttribute('title');
     });
-  });
-});
-
-describe('toStagePillColor', () => {
-  it.each([
-    ['#ffce5a', '#ffce5a'],
-    ['#CCFF66', '#ccff66'],
-    ['#D5D8DB', '#d5d8db'],
-    ['#123456', undefined],
-    ['ffce5a', undefined],
-    ['', undefined],
-  ])('should turn "%s" into %s', (color, expected) => {
-    expect(toStagePillColor(color)).toBe(expected);
   });
 });
