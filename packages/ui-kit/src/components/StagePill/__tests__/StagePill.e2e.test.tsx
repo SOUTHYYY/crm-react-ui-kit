@@ -282,6 +282,26 @@ test.describe('StagePill Measurements', () => {
     expect(result.pipelineWidth).toBeCloseTo(103.5, 1);
   });
 
+  test('equal split with a page rule for span', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <StagePillPlaygroundItem
+        appearance={appearance}
+        parentStyle={{ width: 240 }}
+        props={{ pipeline: LONG_PIPELINE, stage: LONG_STAGE }}
+      />
+    );
+    await page.addStyleTag({ content: 'span { flex-shrink: 0 }' });
+
+    const result = await page.getByTestId(TEST_ID).evaluate(measure);
+
+    expect(result.pipelineWidth).toBeCloseTo(103.5, 1);
+    expect(result.right).toBeCloseTo(3, 1);
+  });
+
   test('equal split next to a sibling', async ({ mount, page, appearance }) => {
     await mount(
       <StagePillPlaygroundItem
