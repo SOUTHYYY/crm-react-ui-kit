@@ -26,7 +26,7 @@ Both parts are required, the pipeline comes first. `ref`, `className`, `style` a
 
 ## Color
 
-`backgroundColor` takes any CSS color, so the stage color from the data is passed as it is. ColorPill chooses the text color by the background: light on a dark color, dark on the rest. A semi-transparent color and a color outside sRGB, such as `oklch()` or `lab()`, always get the dark text.
+`backgroundColor` takes any CSS color, so the stage color from the data is passed as it is. ColorPill chooses the text color by the background: light on a dark color, dark on the rest. A semi-transparent color and a color outside sRGB, such as `oklch()` or `lab()`, always get the dark text. `background-color` in the `style` of the stage wins over the prop, for the text color too.
 
 Pass a fallback for a stage without a color. An empty string and `transparent` leave the stage without a background, and its dark text cannot be read in the alternative appearance.
 

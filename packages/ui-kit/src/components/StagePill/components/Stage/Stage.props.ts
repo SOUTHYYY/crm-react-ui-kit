@@ -13,6 +13,7 @@ export interface StageProps
    * a semi-transparent color and a color outside sRGB, such as `oklch()`.
    * For a stage without a color pass a fallback: on `transparent` the text
    * cannot be read in the alternative appearance.
+   * `background-color` in `style` wins over it for the text color too.
    */
   backgroundColor: string;
   /**
