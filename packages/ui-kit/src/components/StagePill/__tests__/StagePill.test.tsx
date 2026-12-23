@@ -30,7 +30,7 @@ const renderStagePill = ({
   stage?: Partial<React.ComponentProps<typeof StagePill.Stage>>;
 } = {}) => {
   render(
-    <StagePill theme={StagePillPrimaryTheme}>
+    <StagePill theme={StagePillPrimaryTheme} data-testid="root">
       <StagePill.Pipeline data-testid="pipeline" {...pipeline}>
         {pipeline.children ?? PIPELINE}
       </StagePill.Pipeline>
@@ -65,6 +65,16 @@ describe('StagePill', () => {
     displayName: 'StagePill.Stage',
     props: { color: COLOR, children: STAGE },
     wrapper,
+  });
+
+  it('should not be interactive', () => {
+    const { pipeline, stage } = renderStagePill();
+    const elements = [screen.getByTestId('root'), pipeline, stage];
+
+    elements.forEach((element) => {
+      expect(element).not.toHaveAttribute('role');
+      expect(element).not.toHaveAttribute('tabindex');
+    });
   });
 
   describe('color', () => {

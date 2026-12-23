@@ -31,7 +31,9 @@ Both parts are required, the pipeline comes first. `ref`, `className`, `style` a
 
 ## Width
 
-The pill is as wide as its content and never wider than its parent. When two long names do not fit, they get the same width. A short name stays whole, and the long one takes the rest. Limit the width with `className` or `style` on the root. A limit on a part is set in pixels: a percentage is counted from the column of the part, not from the pill.
+The pill is as wide as its content and shrinks in a narrower parent. When two long names do not fit, they get the same width. A short name stays whole, and the long one takes the rest. A parent that takes its own width from the content, such as `inline-block`, `fit-content` or a cell of a table with the automatic layout, grows with long names: limit the width of the pill there.
+
+Limit the width with `className` or `style` on the root. A limit on a part is set in pixels: a percentage is counted from the column of the part, not from the pill.
 
 A grid inside the root splits the width, and the parts have no width rules. ColorPill sets its own `max-width`, so a rule of the stage for the same property would win or lose by the order in which the stylesheets are loaded.
 

@@ -5,6 +5,8 @@ import { type ColorPillProps } from '@ui-kit/components/ColorPill';
 import { type StagePillColor } from '../../StagePill.colors';
 
 /**
+ * `ref`, `className`, `style` and the rest attributes go to the root `<span>`
+ * of ColorPill.
  * `title` replaces the tooltip taken from the text, an empty `title` removes it.
  */
 export interface StageProps

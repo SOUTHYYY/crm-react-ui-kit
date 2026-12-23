@@ -84,7 +84,7 @@ const OVERFLOW_CASES: StagePillPlaygroundProps[] = [
     pipeline: LONG_WORD,
     stage: LONG_WORD,
     color: '#f3beff',
-    style: { width: 90 },
+    style: { width: 60 },
   },
 ];
 
@@ -185,5 +185,17 @@ export const StagePillButtonPlaygroundItem = ({
         {renderStagePill(p)}
       </button>
     )}
+  </ComponentPlayground>
+);
+
+export const StagePillLinkPlaygroundItem = ({
+  appearance,
+  props,
+}: ComponentPlaygroundProps<StagePillPlaygroundProps>) => (
+  <ComponentPlayground<StagePillPlaygroundProps>
+    appearance={appearance}
+    props={props}
+  >
+    {(p) => <a href="#stage">{renderStagePill(p)}</a>}
   </ComponentPlayground>
 );

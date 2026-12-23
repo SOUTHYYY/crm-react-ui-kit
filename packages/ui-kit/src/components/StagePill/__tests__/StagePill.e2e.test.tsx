@@ -10,6 +10,7 @@ import {
   StagePillButtonPlaygroundItem,
   StagePillColorsPlaygroundItem,
   StagePillEllipsisPlaygroundItem,
+  StagePillLinkPlaygroundItem,
   StagePillPlaygroundItem,
   type StagePillPlaygroundProps,
 } from './StagePill.e2e-playground';
@@ -257,6 +258,30 @@ test.describe('StagePill Measurements', () => {
     });
   }
 
+  test('equal split in width of the consumer class', async ({
+    mount,
+    page,
+    appearance,
+  }) => {
+    await mount(
+      <StagePillPlaygroundItem
+        appearance={appearance}
+        parentStyle={{ width: 600 }}
+        props={{
+          pipeline: LONG_PIPELINE,
+          stage: LONG_STAGE,
+          className: 'consumer-width',
+        }}
+      />
+    );
+    await page.addStyleTag({ content: '.consumer-width { max-width: 240px }' });
+
+    const result = await page.getByTestId(TEST_ID).evaluate(measure);
+
+    expect(result.width).toBe(240);
+    expect(result.pipelineWidth).toBeCloseTo(103.5, 1);
+  });
+
   test('equal split next to a sibling', async ({ mount, page, appearance }) => {
     await mount(
       <StagePillPlaygroundItem
@@ -408,5 +433,20 @@ test.describe('StagePill Measurements', () => {
     await button.click();
 
     expect(clicks).toBe(3);
+  });
+
+  test('inside a link', async ({ mount, page, appearance }) => {
+    await mount(
+      <StagePillLinkPlaygroundItem appearance={appearance} props={{}} />
+    );
+
+    const link = page.getByRole('link', {
+      name: 'Pipeline name Stage name',
+      exact: true,
+    });
+
+    await link.click();
+
+    await expect(page).toHaveURL(/#stage$/);
   });
 });
