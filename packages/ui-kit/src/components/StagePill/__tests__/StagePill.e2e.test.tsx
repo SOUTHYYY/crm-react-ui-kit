@@ -372,7 +372,7 @@ test.describe('StagePill Measurements', () => {
     expect(await pill.evaluate(measure)).toEqual(before);
   });
 
-  test('minimum width', async ({ mount, page, appearance }) => {
+  test('narrow parent', async ({ mount, page, appearance }) => {
     await mount(
       <StagePillPlaygroundItem
         appearance={appearance}
@@ -384,6 +384,21 @@ test.describe('StagePill Measurements', () => {
     const result = await page.getByTestId(TEST_ID).evaluate(measure);
 
     expect(result).toMatchObject({ width: 60, height: 24, isInside: true });
+    expect(result.right).toBeCloseTo(3, 1);
+  });
+
+  test('minimum width', async ({ mount, page, appearance }) => {
+    await mount(
+      <StagePillPlaygroundItem
+        appearance={appearance}
+        parentStyle={{ width: 33 }}
+        props={{ pipeline: LONG_PIPELINE, stage: LONG_STAGE }}
+      />
+    );
+
+    const result = await page.getByTestId(TEST_ID).evaluate(measure);
+
+    expect(result).toMatchObject({ width: 33, height: 24, isInside: true });
     expect(result.right).toBeCloseTo(3, 1);
   });
 
