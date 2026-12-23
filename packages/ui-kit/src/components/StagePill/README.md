@@ -36,7 +36,7 @@ The pill is as wide as its content and shrinks in a narrower parent. When two lo
 
 Limit the width with `className` or `style` on the root. A limit on a part is set in pixels: a percentage is counted from the column of the part, not from the pill.
 
-A grid inside the root splits the width, and the parts have no width rules. ColorPill sets its own `max-width`, so a rule of the stage for the same property would win or lose by the order in which the stylesheets are loaded.
+A grid inside the root splits the width, and StagePill sets no `max-width` on the stage. ColorPill sets its own, so a rule for the same property would win or lose by the order in which the stylesheets are loaded.
 
 ## Theming
 

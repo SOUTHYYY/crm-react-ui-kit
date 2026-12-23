@@ -34,7 +34,8 @@
   /**
    * Long names share the width equally, a short one keeps its own. Relies on
    * `min-width: 0` of ColorPill: without it the stage does not shrink. The
-   * parts have no width rules: the ColorPill stylesheet can load after them.
+   * stage gets no `max-width` here: ColorPill sets its own, and its stylesheet
+   * can load later.
    */
   grid-auto-columns: minmax(auto, max-content);
   align-items: center;
