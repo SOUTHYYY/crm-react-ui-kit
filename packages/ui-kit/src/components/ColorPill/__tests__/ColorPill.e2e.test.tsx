@@ -162,6 +162,11 @@ for (const [themeName, theme, title] of THEMES) {
             theme={theme}
           />
         );
+        /**
+         * The click gives the page focus: without it WebKit may skip the first
+         * Tab.
+         */
+        await page.mouse.click(1, 1);
         await page.keyboard.press('Tab');
         await expect(page.getByTestId(TEST_ID)).toBeFocused();
         await expectScreenshotClippedToContent();
@@ -283,6 +288,16 @@ test.describe('ColorPill Measurements', () => {
     );
 
     const isAlternative = appearance === Appearance.ALTERNATIVE;
+    const label = page.getByTestId(TEST_ID).locator('span');
+
+    /**
+     * Waits for the appearance of the playground: `ConfigProvider` may set it
+     * after `mount` returns and undo the switch below.
+     */
+    await expect(label).toHaveCSS(
+      'color',
+      isAlternative ? LIGHT_TEXT : DARK_TEXT
+    );
 
     await page.evaluate(
       ([name, value]) => document.documentElement.setAttribute(name, value),
@@ -292,7 +307,7 @@ test.describe('ColorPill Measurements', () => {
       ]
     );
 
-    await expect(page.getByTestId(TEST_ID).locator('span')).toHaveCSS(
+    await expect(label).toHaveCSS(
       'color',
       isAlternative ? DARK_TEXT : LIGHT_TEXT
     );
