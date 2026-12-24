@@ -215,4 +215,20 @@ export default {
    * ScrollArea
    */
   'Long text': 'Texto largo',
+
+  /**
+   * Pill
+   */
+  'Focus on click': 'Foco al hacer clic',
+  'Tag color': 'Color de la etiqueta',
+
+  /**
+   * ForkGroup
+   */
+  'Create a reminder': 'Crear un recordatorio',
+  'Schedule a reminder': 'Programar un recordatorio',
+  'Recommended': 'Recomendado',
+  'Choose a date on your calendar.': 'Elige una fecha en tu calendario.',
+  'Duplicate a reminder': 'Duplicar un recordatorio',
+  'Start with an existing reminder.': 'Usa un recordatorio existente.',
 };
