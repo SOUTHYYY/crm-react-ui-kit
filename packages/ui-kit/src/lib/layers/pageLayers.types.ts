@@ -43,9 +43,9 @@ export interface PageLayerRegistry {
    */
   register: (entry: LayerRegistration) => () => void;
   /**
-   * Replaces the trigger in place. Optional for registries created by the v1 prototype.
+   * Replaces the trigger in place, without changing the stacking order.
    */
-  updateTrigger?: (surface: HTMLElement, trigger: HTMLElement) => void;
+  updateTrigger: (surface: HTMLElement, trigger: HTMLElement) => void;
   /**
    * Returns the open layers in stacking order.
    */

@@ -8,7 +8,7 @@ import type {
 
 export type { LayerCloseReason } from './pageLayers.types';
 
-const key = Symbol.for('kommo.ui-kit.layer-mvp.v1');
+const key = Symbol.for('crm-react-ui-kit.page-layers.v1');
 
 const findParent = (layers: readonly Layer[], trigger: HTMLElement) =>
   [...layers].reverse().find((layer) => layer.surface.contains(trigger));
@@ -209,16 +209,7 @@ export const updateLayerTrigger = (
   surface: HTMLElement,
   trigger: HTMLElement
 ) => {
-  const registry = getPageLayers(surface.ownerDocument);
-
-  if (registry.updateTrigger) {
-    registry.updateTrigger(surface, trigger);
-  } else {
-    /**
-     * The v1 prototype exposes its layer entries through snapshot().
-     */
-    replaceTrigger(registry.snapshot(), surface, trigger);
-  }
+  getPageLayers(surface.ownerDocument).updateTrigger(surface, trigger);
 };
 
 /**
