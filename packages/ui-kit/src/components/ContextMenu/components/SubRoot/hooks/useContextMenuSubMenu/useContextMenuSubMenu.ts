@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { useIsTouchDevice } from '@kommo-crm/react-hooks';
 
+import { hasNestedPanel } from '../../../../hooks/useMenuLayer/useMenuLayer';
 import { focusFirstFocusableItem } from '../../../../utils';
 import { ContextMenuMode } from '../../../../ContextMenu.enums';
 
@@ -205,6 +206,21 @@ export const useContextMenuSubMenu = (
     }
   };
 
+  const scheduleHoverClose = () => {
+    if (hasNestedPanel(triggerRef.current)) {
+      return;
+    }
+
+    setIsAnimatedOpen(false);
+    closeTimerRef.current = setTimeout(() => {
+      if (hasNestedPanel(triggerRef.current)) {
+        setIsAnimatedOpen(true);
+      } else {
+        handleClose();
+      }
+    }, animationDuration);
+  };
+
   /**
    * Requests the close of the menu.
    */
@@ -213,17 +229,14 @@ export const useContextMenuSubMenu = (
 
     if (mode === ContextMenuMode.HOVER) {
       if (
+        hasNestedPanel(triggerRef.current) ||
         (isChildOpen && childMode === ContextMenuMode.CLICK) ||
         itemWithFocusedInput !== null
       ) {
         return;
       }
 
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     } else {
       handleClose();
     }
@@ -242,8 +255,10 @@ export const useContextMenuSubMenu = (
     setIsSubMenuOpen?.(value);
   };
 
-  const closeMenuImmediately = () => {
-    focusParentItem(triggerRef.current);
+  const closeMenuImmediately = (preventFocusRestore = false) => {
+    if (!preventFocusRestore) {
+      focusParentItem(triggerRef.current);
+    }
 
     clearTimers();
     setIsAnimatedOpen(false);

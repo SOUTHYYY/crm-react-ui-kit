@@ -8,6 +8,10 @@ export type ContextMenuBusPayload = {
    */
   id: string;
   /**
+   * Element opening the menu, when available.
+   */
+  trigger?: HTMLElement | null;
+  /**
    * Function that returns whether the cursor is moving toward the active menu.
    */
   isAiming: () => boolean;

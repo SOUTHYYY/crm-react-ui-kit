@@ -2,6 +2,7 @@ import React, {
   ComponentPropsWithoutRef,
   forwardRef,
   useRef,
+  useMemo,
   useState,
 } from 'react';
 import { Content as RadixDropdownMenuContent } from '@radix-ui/react-dropdown-menu';
@@ -12,6 +13,8 @@ import { useSpring, animated, easings } from '@react-spring/web';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
+import { useMenuLayer } from '../../../../hooks/useMenuLayer/useMenuLayer';
 
 import {
   LevelProvider,
@@ -35,6 +38,8 @@ import { Direction } from '../../../Content';
 
 import { directionToSide } from '../../../Content';
 
+import { focusParentItem } from './utils';
+
 import s from './Content.module.css';
 
 const DISPLAY_NAME = 'ContextMenu.SubRoot.Content';
@@ -45,10 +50,6 @@ type RadixContentProps = ComponentPropsWithoutRef<
 
 type InteractOutsideEvent = Parameters<
   NonNullable<RadixContentProps['onInteractOutside']>
->[0];
-
-type PointerDownOutsideEvent = Parameters<
-  NonNullable<RadixContentProps['onPointerDownOutside']>
 >[0];
 
 type El = HTMLDivElement;
@@ -112,7 +113,6 @@ export const Content = forwardRef<El, Props>((props, ref) => {
     onChildOpen,
     itemWithFocusedInput,
     setItemWithFocusedInput,
-    isChildOpen,
   } = useContextMenuContext(DISPLAY_NAME);
 
   const { level } = useLevelContext(DISPLAY_NAME);
@@ -129,6 +129,19 @@ export const Content = forwardRef<El, Props>((props, ref) => {
     children,
     disableRepositioning,
   });
+
+  const { setSurface, handlePointerDownOutside } = useMenuLayer({
+    isOpen,
+    triggerRef,
+    close: () => closeMenuImmediately(true),
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    restoreFocus: focusParentItem,
+  });
+  const panelRef = useMemo(
+    () => mergeRefs<HTMLDivElement>(contentRef, ref, setSurface),
+    [contentRef, ref, setSurface]
+  );
 
   const springStyles = useSpring({
     opacity:
@@ -154,22 +167,14 @@ export const Content = forwardRef<El, Props>((props, ref) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === KeyboardKey.ARROW_LEFT) {
+    if (
+      e.key === KeyboardKey.ARROW_LEFT &&
+      e.currentTarget.contains(e.target as Node)
+    ) {
       closeMenuImmediately();
     }
 
     onKeyDown?.(e);
-  };
-
-  /**
-   * Prevent Radix from closing the entire menu tree.
-   * We handle Escape manually to close only this submenu level.
-   */
-  const handleEscapeKeyDown = (e: KeyboardEvent) => {
-    e.preventDefault();
-
-    closeMenuImmediately();
-    onEscapeKeyDown?.(e);
   };
 
   /**
@@ -231,7 +236,10 @@ export const Content = forwardRef<El, Props>((props, ref) => {
      * Items that don't close their menu when selected (and everything nested
      * in them) must not close this menu either.
      */
-    if (!isMenuCloseAllowedOnSelect(e.target)) {
+    if (
+      !e.currentTarget.contains(e.target as Node) ||
+      !isMenuCloseAllowedOnSelect(e.target)
+    ) {
       return;
     }
 
@@ -248,20 +256,6 @@ export const Content = forwardRef<El, Props>((props, ref) => {
    */
   const handleInteractOutside = (e: InteractOutsideEvent) => {
     e.preventDefault();
-  };
-
-  /**
-   * Prevent closing parent menu on outside click when a child submenu is open.
-   * The child submenu should handle the outside click first.
-   */
-  const handlePointerDownOutside = (e: PointerDownOutsideEvent) => {
-    if (isChildOpen) {
-      e.preventDefault();
-    } else if (isOpen) {
-      closeMenuImmediately();
-    }
-
-    onPointerDownOutside?.(e);
   };
 
   return (
@@ -289,7 +283,7 @@ export const Content = forwardRef<El, Props>((props, ref) => {
           }}
         >
           <RadixDropdownMenuContent
-            ref={mergeRefs(contentRef, ref)}
+            ref={panelRef}
             className={cx(s.content, themeClassName, className)}
             style={{
               ...(style || {}),
@@ -305,7 +299,6 @@ export const Content = forwardRef<El, Props>((props, ref) => {
             onMouseLeave={handleMouseLeave}
             onKeyDown={handleKeyDown}
             onCloseAutoFocus={handleCloseAutoFocus}
-            onEscapeKeyDown={handleEscapeKeyDown}
             onPointerDownOutside={handlePointerDownOutside}
             /**
              * Radix ContextMenu supports `onOpenAutoFocus`, but the prop is missing
@@ -321,6 +314,7 @@ export const Content = forwardRef<El, Props>((props, ref) => {
             onPointerUp={handlePointerUp}
             data-menu-level={level + 1}
             {...rest}
+            data-crm-menu-layer=""
           >
             {children}
           </RadixDropdownMenuContent>

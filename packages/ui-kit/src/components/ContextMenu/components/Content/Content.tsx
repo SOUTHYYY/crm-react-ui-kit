@@ -2,6 +2,7 @@ import React, {
   ComponentPropsWithoutRef,
   forwardRef,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { Content as RadixDropdownMenuContent } from '@radix-ui/react-dropdown-menu';
@@ -12,6 +13,8 @@ import { useSpring, animated, easings } from '@react-spring/web';
 import { mergeRefs } from '@ui-kit/lib/utils';
 
 import { KeyboardKey } from '@ui-kit/lib/keyboard';
+
+import { useMenuLayer } from '../../hooks/useMenuLayer/useMenuLayer';
 
 import { LevelProvider } from '../../providers/LevelProvider';
 
@@ -40,14 +43,6 @@ type RadixContentProps = ComponentPropsWithoutRef<
 
 type InteractOutsideEvent = Parameters<
   NonNullable<RadixContentProps['onInteractOutside']>
->[0];
-
-type PointerDownOutsideEvent = Parameters<
-  NonNullable<RadixContentProps['onPointerDownOutside']>
->[0];
-
-type EscapeKeyDownEvent = Parameters<
-  NonNullable<RadixContentProps['onEscapeKeyDown']>
 >[0];
 
 const DISPLAY_NAME = 'ContextMenu.Content';
@@ -93,7 +88,6 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
     animationDuration,
     mode,
     isRootContentBlocked,
-    isChildOpen,
     shouldCloseCurrentMenuOnSelect,
     closeMenuImmediately,
     onContentEnter,
@@ -137,6 +131,26 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
     };
   }, [onFocusOutside, setOnFocusOutside]);
 
+  const { setSurface, handlePointerDownOutside } = useMenuLayer({
+    isOpen,
+    triggerRef,
+    close: (reason) => closeMenuImmediately(reason === 'outside'),
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    restoreFocus:
+      mode === ContextMenuMode.HOVER ? (trigger) => trigger.focus() : undefined,
+  });
+  const panelRef = useMemo(
+    () =>
+      mergeRefs<HTMLDivElement>(
+        contentRef,
+        navigationContentRef,
+        ref,
+        setSurface
+      ),
+    [contentRef, navigationContentRef, ref, setSurface]
+  );
+
   const springStyles = useSpring({
     opacity:
       isPositioned && (mode === ContextMenuMode.CLICK || isAnimatedOpen)
@@ -169,41 +183,15 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
   };
 
   /**
-   * Prevent closing parent menu on Escape when a child submenu is open.
-   * The child submenu should close first.
-   */
-  const handleEscapeKeyDown = (e: EscapeKeyDownEvent) => {
-    if (isChildOpen) {
-      e.preventDefault();
-    }
-
-    onEscapeKeyDown?.(e);
-  };
-
-  /**
-   * Prevent closing parent menu on outside click when a child submenu is open.
-   * The child submenu should handle the outside click first.
-   */
-  const handlePointerDownOutside = (e: PointerDownOutsideEvent) => {
-    if (isChildOpen) {
-      e.preventDefault();
-    } else if (isOpen) {
-      closeMenuImmediately();
-    }
-
-    onPointerDownOutside?.(e);
-  };
-
-  /**
    * It is necessary to prevent standard behavior such as scrolling a document.
    */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (mode === ContextMenuMode.HOVER) {
+    if (
+      mode === ContextMenuMode.HOVER &&
+      e.key !== KeyboardKey.ESCAPE &&
+      e.currentTarget.contains(e.target as Node)
+    ) {
       e.preventDefault();
-
-      if (e.key === KeyboardKey.ESCAPE) {
-        triggerRef.current?.focus();
-      }
     }
 
     onKeyDown?.(e);
@@ -250,7 +238,7 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
           }}
         >
           <RadixDropdownMenuContent
-            ref={mergeRefs(contentRef, navigationContentRef, ref)}
+            ref={panelRef}
             className={cx(s.content, themeClassName, className)}
             style={{
               ...(style || {}),
@@ -265,7 +253,6 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             onInteractOutside={handleInteractOutside}
-            onEscapeKeyDown={handleEscapeKeyDown}
             onPointerDownOutside={handlePointerDownOutside}
             onKeyDown={handleKeyDown}
             onCloseAutoFocus={handleCloseAutoFocus}
@@ -279,6 +266,7 @@ export const Content = forwardRef<El, ContentProps>((props, ref) => {
             onOpenAutoFocus={handleOpenAutoFocus}
             data-menu-level={1}
             {...rest}
+            data-crm-menu-layer=""
           >
             {children}
 

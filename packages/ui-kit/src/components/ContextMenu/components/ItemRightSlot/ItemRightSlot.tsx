@@ -37,7 +37,7 @@ export const ItemRightSlot = forwardRef<El, P>((props, ref) => {
   }, [children]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (hasSubmenu) {
+    if (hasSubmenu && e.currentTarget.contains(e.target as Node)) {
       /**
        * Necessary if the Item is a link.
        */
@@ -52,7 +52,7 @@ export const ItemRightSlot = forwardRef<El, P>((props, ref) => {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (hasSubmenu) {
+    if (hasSubmenu && e.currentTarget.contains(e.target as Node)) {
       /**
        * Necessary if the Item is a link.
        */
@@ -67,7 +67,7 @@ export const ItemRightSlot = forwardRef<El, P>((props, ref) => {
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (hasSubmenu) {
+    if (hasSubmenu && e.currentTarget.contains(e.target as Node)) {
       /**
        * Necessary if the Item is a link.
        */

@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { useIsTouchDevice, useIsAiming } from '@kommo-crm/react-hooks';
 
+import { hasNestedPanel } from '@ui-kit/components/ContextMenu/hooks/useMenuLayer/useMenuLayer';
+
 import { ContextMenuMode } from '../../../../ContextMenu.enums';
 import { useContextMenuContext } from '../../../../ContextMenu.context';
 import { useLevelContext } from '../../../../providers/LevelProvider';
 
 import { ContextMenuModeType } from '../../../../ContextMenu.types';
-
-import { PointerDownOutsideEvent } from '../../../SubContent/SubContent.types';
 
 import {
   UseContextMenuSubOptions,
@@ -195,6 +195,21 @@ export const useContextMenuSub = (
     setIsOpenedByKeyboard(false);
   };
 
+  const scheduleHoverClose = () => {
+    if (hasNestedPanel(triggerRef.current)) {
+      return;
+    }
+
+    setIsAnimatedOpen(false);
+    closeTimerRef.current = setTimeout(() => {
+      if (hasNestedPanel(triggerRef.current)) {
+        setIsAnimatedOpen(true);
+      } else {
+        handleClose();
+      }
+    }, animationDuration);
+  };
+
   /**
    * Closes the submenu immediately.
    */
@@ -228,11 +243,7 @@ export const useContextMenuSub = (
      */
     if (!aiming && pendingCloseRef.current && !isInsideContentRef.current) {
       pendingCloseRef.current = false;
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     }
   };
 
@@ -251,6 +262,7 @@ export const useContextMenuSub = (
 
     if (mode === ContextMenuMode.HOVER) {
       if (
+        hasNestedPanel(triggerRef.current) ||
         (isChildOpen && childMode === ContextMenuMode.CLICK) ||
         itemWithFocusedInput !== null
       ) {
@@ -261,10 +273,7 @@ export const useContextMenuSub = (
        * If cursor is inside content, close immediately
        */
       if (isInsideContent) {
-        setIsAnimatedOpen(false);
-        closeTimerRef.current = setTimeout(() => {
-          handleClose();
-        }, animationDuration);
+        scheduleHoverClose();
 
         return;
       }
@@ -280,11 +289,7 @@ export const useContextMenuSub = (
        */
       if (!isAiming()) {
         pendingCloseRef.current = false;
-        setIsAnimatedOpen(false);
-
-        closeTimerRef.current = setTimeout(() => {
-          handleClose();
-        }, animationDuration);
+        scheduleHoverClose();
       }
     } else {
       handleCloseImmediate();
@@ -401,11 +406,7 @@ export const useContextMenuSub = (
      */
     if (pendingCloseRef.current && !isAiming()) {
       pendingCloseRef.current = false;
-      setIsAnimatedOpen(false);
-
-      closeTimerRef.current = setTimeout(() => {
-        handleClose();
-      }, animationDuration);
+      scheduleHoverClose();
     }
   };
 
@@ -460,20 +461,6 @@ export const useContextMenuSub = (
   ) => {
     setIsChildOpen(value);
     setChildMode(childModeValue);
-  };
-
-  /**
-   * Handles the click outside event.
-   */
-  const handlePointerDownOutside = (e: PointerDownOutsideEvent) => {
-    const isClickOnTrigger =
-      triggerRef.current &&
-      e.target instanceof Node &&
-      triggerRef.current.contains(e.target);
-
-    if (!isSubRootOpen && !isClickOnTrigger) {
-      handleCloseImmediate();
-    }
   };
 
   /**
@@ -618,7 +605,6 @@ export const useContextMenuSub = (
     handleContentEnter,
     handleContentLeave,
     handleOpenChange,
-    handlePointerDownOutside,
     onOpenByKeyboard,
     triggerId,
     contentRef,

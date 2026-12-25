@@ -70,8 +70,11 @@ export const useFocusChange = (options: UseFocusChangeOptions): void => {
       return;
     }
 
+    const doc =
+      elements.find((ref) => ref.current)?.current?.ownerDocument ?? document;
+
     const handleFocusChange = () => {
-      const activeElement = document.activeElement;
+      const activeElement = doc.activeElement;
 
       /**
        * Skip if focus hasn't actually changed
@@ -85,10 +88,7 @@ export const useFocusChange = (options: UseFocusChangeOptions): void => {
       /**
        * If focus is on body or document, it's outside the tracked elements
        */
-      if (
-        activeElement === document.body ||
-        activeElement === document.documentElement
-      ) {
+      if (activeElement === doc.body || activeElement === doc.documentElement) {
         const event = createFocusEvent(activeElement);
 
         onFocusOutside?.(event);
@@ -106,12 +106,12 @@ export const useFocusChange = (options: UseFocusChangeOptions): void => {
       }
     };
 
-    document.addEventListener('focusin', handleFocusChange);
-    document.addEventListener('focus', handleFocusChange, true);
+    doc.addEventListener('focusin', handleFocusChange);
+    doc.addEventListener('focus', handleFocusChange, true);
 
     return () => {
-      document.removeEventListener('focusin', handleFocusChange);
-      document.removeEventListener('focus', handleFocusChange, true);
+      doc.removeEventListener('focusin', handleFocusChange);
+      doc.removeEventListener('focus', handleFocusChange, true);
     };
   }, [enabled, elements, onFocusOutside, onFocusInside]);
 };

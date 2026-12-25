@@ -129,7 +129,7 @@ export interface ContextMenuContextProps {
   /**
    * Immediately closes the menu without waiting for any hover or animation delays.
    */
-  closeMenuImmediately: () => void;
+  closeMenuImmediately: (preventFocusRestore?: boolean) => void;
   /**
    * Called when mouse enters the menu content area.
    * Keeps the menu open in hover mode by canceling close timers.

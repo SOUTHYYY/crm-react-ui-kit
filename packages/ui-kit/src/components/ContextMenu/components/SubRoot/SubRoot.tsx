@@ -96,13 +96,7 @@ export const __experimental_SubRoot = (props: ContextMenuSubRootProps) => {
         >
           {children}
 
-          {isOpen && (
-            <FocusBlocker
-              onClick={() => {
-                closeMenuImmediately();
-              }}
-            />
-          )}
+          {isOpen && <FocusBlocker />}
         </RadixDropdownMenuRoot>
       </ContextMenuProvider>
     </ContextMenuThemeProvider>

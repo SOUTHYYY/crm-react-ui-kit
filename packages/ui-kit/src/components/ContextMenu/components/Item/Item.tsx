@@ -4,6 +4,8 @@ import cx from 'classnames';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
+import { MenuItemSurface } from '../MenuItemSurface/MenuItemSurface';
+
 import { useLevelContext } from '../../providers/LevelProvider';
 
 import {
@@ -182,10 +184,10 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>((props, ref) => {
           onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
           onPointerMove={handlePointerMove}
-          asChild={asChild}
+          asChild
           {...rest}
         >
-          {children}
+          <MenuItemSurface asChild={asChild}>{children}</MenuItemSurface>
         </RadixDropdownMenuItem>
       )
     : withProvider(

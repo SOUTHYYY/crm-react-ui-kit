@@ -53,7 +53,6 @@ export const Sub = (props: SubProps) => {
     itemWithFocusedInput,
     setItemWithFocusedInput,
     isAiming,
-    handlePointerDownOutside,
   } = useContextMenuSub({
     displayName: DISPLAY_NAME,
     mode: initialMode,
@@ -88,7 +87,6 @@ export const Sub = (props: SubProps) => {
         itemWithFocusedInput={itemWithFocusedInput}
         setItemWithFocusedInput={setItemWithFocusedInput}
         isAiming={isAiming}
-        onPointerDownOutside={handlePointerDownOutside}
       >
         <RadixDropdownMenuSub
           open={isOpen}

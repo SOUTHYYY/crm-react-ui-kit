@@ -30,6 +30,12 @@ The ContextMenu component is a flexible and powerful dropdown menu system that s
 - **Rich component library**: Items, groups, labels, separators, checkboxes, radio buttons, and more
 - **Menu aim algorithm**: Smart cursor tracking to prevent accidental menu closures when navigating to submenus
 
+## Dismissal and nested panels
+
+Each open menu level shares a document registry with Popup. An unhandled Escape or an outside click requests dismissal of one opening. A controlled owner can keep it open. A child button receives its click even if its panel was portalled out of a menu item. Selecting a regular menu command still follows the item's close-on-select settings.
+
+The UI kit build applies a patch to Radix DismissableLayer 1.1.10. The patch skips its capture-phase Escape handler on menu surfaces marked with `data-crm-menu-layer`, so local controls can consume Escape before the registry handles it on document bubble. Apply the patch during workspace installation and review both distribution formats on dependency upgrades. The built package includes the patched code.
+
 ## Installation
 
 ```typescript

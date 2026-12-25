@@ -4,6 +4,8 @@ import cx from 'classnames';
 
 import { mergeRefs } from '@ui-kit/lib/utils';
 
+import { MenuItemSurface } from '../MenuItemSurface/MenuItemSurface';
+
 import { useLevelContext } from '../../providers/LevelProvider';
 
 import { useContextMenuItemFocus, useSubMenu } from '../../hooks';
@@ -24,6 +26,7 @@ export const RadioItem = forwardRef<El, RadioItemProps>((props, ref) => {
   const {
     className,
     children,
+    asChild,
     isDisabled,
     shouldCloseCurrentMenuOnSelect = true,
     shouldCloseRootMenuOnSelect = true,
@@ -160,8 +163,9 @@ export const RadioItem = forwardRef<El, RadioItemProps>((props, ref) => {
       onPointerMove={handlePointerMove}
       onKeyDown={handleKeyDown}
       {...rest}
+      asChild
     >
-      {children}
+      <MenuItemSurface asChild={asChild}>{children}</MenuItemSurface>
     </RadixDropdownMenuRadioItem>
   );
 });

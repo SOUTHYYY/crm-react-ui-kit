@@ -1,0 +1,24 @@
+diff --git a/node_modules/@radix-ui/react-dismissable-layer/dist/index.js b/node_modules/@radix-ui/react-dismissable-layer/dist/index.js
+index 16c4889..d7f4416 100644
+--- a/node_modules/@radix-ui/react-dismissable-layer/dist/index.js
++++ b/node_modules/@radix-ui/react-dismissable-layer/dist/index.js
+@@ -95,6 +95,7 @@ var DismissableLayer = React.forwardRef(
+       if (!event.defaultPrevented) onDismiss?.();
+     }, ownerDocument);
+     (0, import_react_use_escape_keydown.useEscapeKeydown)((event) => {
++      if (node?.hasAttribute("data-crm-menu-layer")) return;
+       const isHighestLayer = index === context.layers.size - 1;
+       if (!isHighestLayer) return;
+       onEscapeKeyDown?.(event);
+diff --git a/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs b/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
+index d668167..3e65613 100644
+--- a/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
++++ b/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
+@@ -57,6 +57,7 @@ var DismissableLayer = React.forwardRef(
+       if (!event.defaultPrevented) onDismiss?.();
+     }, ownerDocument);
+     useEscapeKeydown((event) => {
++      if (node?.hasAttribute("data-crm-menu-layer")) return;
+       const isHighestLayer = index === context.layers.size - 1;
+       if (!isHighestLayer) return;
+       onEscapeKeyDown?.(event);
