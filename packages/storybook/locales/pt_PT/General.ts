@@ -215,4 +215,22 @@ export default {
    * ScrollArea
    */
   'Long text': 'Texto longo',
+
+  /**
+   * ForkGroup
+   */
+  'Create a reminder': 'Criar um lembrete',
+  'Schedule a reminder': 'Agendar um lembrete',
+  'Recommended': 'Recomendado',
+  'Choose a date on your calendar.': 'Escolha uma data no seu calendário.',
+  'Duplicate a reminder': 'Duplicar um lembrete',
+  'Start with an existing reminder.': 'Use um lembrete existente.',
+
+  /**
+   * Stepper
+   */
+  'Setup steps': 'Etapas de configuração',
+  'General information': 'Informações gerais',
+  'Review team preferences': 'Rever as preferências da equipe',
+  'Confirm the final details': 'Confirmar os detalhes finais',
 };
