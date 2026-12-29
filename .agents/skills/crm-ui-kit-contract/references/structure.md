@@ -12,7 +12,7 @@ Take the tree from the kit, not from the layers of the design. The design sets t
 
 ## Questions for each part
 
-1. Its name and the HTML element it renders.
+1. Its name, the HTML element it renders, and whether the consumer can replace this element with their own through `asChild`.
 2. What goes inside, and whether the part is required, how many there can be, and whether the order matters.
 3. Which node receives `className`, `ref` and the rest props.
 4. What it takes from the root: the state, the callbacks.

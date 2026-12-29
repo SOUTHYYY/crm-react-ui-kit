@@ -59,6 +59,8 @@ Done when every element of the design belongs to a part or is drawn by the kit, 
 
 A prop with the same meaning as a prop of another kit component takes its name and its default.
 
+The component works fully with its required props alone. When a behaviour needs a value, make the prop required or let the component work the value out itself.
+
 Done when you can say for each prop why no other row of the table covers it.
 
 ## 6. List the scenarios
